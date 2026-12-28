@@ -158,10 +158,19 @@ function buildDensitySurface() {
   const space   = document.getElementById('ctrl-space').value;
   const mode    = chartMode[1];
 
-  const last    = item.last || 100;
-  const exp5d   = (item.expected_5d || 1.5) / 100;
-  const sigAnn  = Math.max((item.realized_vol || 15) / 100, 0.03);
-  const muAnn   = exp5d * (252 / 5);
+  // The five-bar move is an unsigned volatility estimate, not a drift.
+  // Match the price chart's zero arithmetic drift assumption.
+  const muAnn = 0;
+  const last = item.last;
+  const foot = document.getElementById('foot-density');
+  if (!Number.isFinite(last) || last <= 0 ||
+      !Number.isFinite(item.realized_vol) || item.realized_vol <= 0) {
+    Plotly.purge(el);
+    if (foot) foot.textContent = 'Density unavailable. A positive price and realized volatility are required.';
+    ld.classList.add('hidden');
+    return;
+  }
+  const sigAnn = item.realized_vol / 100;
 
   const horizons = Array.from({ length: nFwd }, (_, i) => i + 1);
   const nBuckets = 40;
@@ -227,9 +236,8 @@ function buildDensitySurface() {
   }
 
   // Update footer
-  const foot = document.getElementById('foot-density');
   if (foot) foot.textContent =
-    `GBM lognormal · μ=${(muAnn*100).toFixed(0)}% ann · σ=${(sigAnn*100).toFixed(1)}% ann · ${item.symbol} · ${item.direction}`;
+    `GBM lognormal · assumed arithmetic drift μ=${(muAnn*100).toFixed(0)}% ann · σ=${(sigAnn*100).toFixed(1)}% ann · ${item.symbol} · ${item.direction}`;
 
   Plotly.react(el, traces, layout, { responsive: true, displayModeBar: true,
     modeBarButtonsToRemove: ['toImage','sendDataToCloud','select2d','lasso2d'] });

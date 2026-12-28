@@ -1,0 +1,682 @@
+[
+  {
+    "name": "OpenFIGI API",
+    "category": "Identifiers",
+    "coverage": "Cross-market mapping between security identifiers and FIGIs.",
+    "use": "Resolve a symbol to instrument, venue and share class before joining prices or news.",
+    "hazard": "One ticker can match several listings. Require currency and exchange filters and quarantine ambiguous results.",
+    "trigger": "An issuer trades on more than one venue or has multiple share classes.",
+    "url": "https://www.openfigi.com/api/overview",
+    "section": "Markets"
+  },
+  {
+    "name": "Massive Stock Aggregates",
+    "category": "Equities",
+    "coverage": "Historical stock price and volume bars at custom intervals in Eastern Time.",
+    "use": "Build intraday charts and reconcile split events with daily returns.",
+    "hazard": "Bars can be absent without qualifying trades. Split adjustments alone do not account for dividends.",
+    "trigger": "A chart needs reproducible US stock bars with explicit split handling.",
+    "url": "https://massive.com/docs/rest/stocks/aggregates/custom-bars",
+    "section": "Markets"
+  },
+  {
+    "name": "Alpaca Stock Data",
+    "category": "Equities",
+    "coverage": "US equity streams covering IEX, SIP and delayed SIP.",
+    "use": "Power a watchlist with feed and delay displayed alongside each quote.",
+    "hazard": "IEX covers a single venue. Comparing its volume directly with consolidated SIP volume creates false spikes.",
+    "trigger": "A streaming US watchlist needs a clearly identified feed and delay.",
+    "url": "https://docs.alpaca.markets/us/docs/real-time-stock-pricing-data",
+    "section": "Markets"
+  },
+  {
+    "name": "Interactive Brokers API",
+    "category": "Broker data",
+    "coverage": "Account-specific subscribed market data via the IBKR API.",
+    "use": "Keep account checks separate from the shared research database.",
+    "hazard": "IBKR restricts third-party display, derived works and shared storage. Do not populate a shared app from this account feed.",
+    "trigger": "An account holder needs a private quote comparison within the applicable IBKR terms.",
+    "url": "https://www.interactivebrokers.com/docs/market-data/faq",
+    "section": "Markets"
+  },
+  {
+    "name": "Databento",
+    "category": "Tick data",
+    "coverage": "Venue datasets for equities, futures, options and indices including CME Globex and OPRA.",
+    "use": "Replay a news event against tick history and inspect intraday liquidity.",
+    "hazard": "Check dataset depth, event versus receive timestamps, instrument mappings and venue rights separately.",
+    "trigger": "Bar data cannot resolve the sequence of quotes, trades and market events.",
+    "url": "https://databento.com/docs/datasets",
+    "section": "Markets"
+  },
+  {
+    "name": "CRSP US Stock Databases",
+    "category": "Equities",
+    "coverage": "Daily and monthly US data, corporate actions and permanent identifiers for active and inactive securities.",
+    "use": "Build historical equity universes including names that later left the market.",
+    "hazard": "Verify delisting treatment and corporate action timing. Avoid joining historical records by current symbol.",
+    "trigger": "A strategy backtest needs dated universes with inactive securities.",
+    "url": "https://indexes.morningstar.com/research-data-products/crsp-us-stock-databases",
+    "section": "Markets"
+  },
+  {
+    "name": "Nasdaq TotalView",
+    "category": "Order books",
+    "coverage": "Displayed Nasdaq book depth and auction imbalance information across US listings traded on Nasdaq.",
+    "use": "Measure auction pressure, depth and potential slippage on Nasdaq.",
+    "hazard": "Venue depth excludes competing venues and undisplayed liquidity. An imbalance can change before the auction.",
+    "trigger": "An opening or closing auction study needs a full Nasdaq book.",
+    "url": "https://www.nasdaq.com/products/data/equities/nasdaq-totalview",
+    "section": "Markets"
+  },
+  {
+    "name": "Cboe DataShop Option Quotes",
+    "category": "Options",
+    "coverage": "US listed options interval snapshots with national best bids, offers, quote size, volume and price bars.",
+    "use": "Estimate option spreads and assemble synchronized inputs for volatility surfaces.",
+    "hazard": "Interval snapshots can miss intraminute moves. Confirm underlying quote timing and optional analytics coverage.",
+    "trigger": "Options research needs synchronized bid and ask data instead of last trades.",
+    "url": "https://datashop.cboe.com/option-quote-intervals",
+    "section": "Markets"
+  },
+  {
+    "name": "CME DataMine",
+    "category": "Futures",
+    "coverage": "Exchange history for CME Group futures, options and settlement data.",
+    "use": "Rebuild expiry-specific curves and compare alternative rolling rules.",
+    "hazard": "Settlement and last trade can differ. Retain contract month, multiplier, expiry and roll adjustments.",
+    "trigger": "Commodity or rates research needs individual contracts and official settlements.",
+    "url": "https://www.cmegroup.com/datamine.html",
+    "section": "Markets"
+  },
+  {
+    "name": "ETFbook Data API",
+    "category": "ETFs",
+    "coverage": "Global exchange-traded product reference data, net flows, assets, listing spreads and venue volumes.",
+    "use": "Compare primary flows with secondary trading activity and liquidity.",
+    "hazard": "Flows and trading volume measure different activity. Avoid summing share classes and duplicate listings.",
+    "trigger": "ETF monitoring needs daily fund flows or listing-specific liquidity.",
+    "url": "https://etfbook.com/delivery-methods/data-api",
+    "section": "Markets"
+  },
+  {
+    "name": "S&P Dow Jones Indices",
+    "category": "Indices",
+    "coverage": "Index data, constituent records and corporate action packages by index family.",
+    "use": "Reconstruct a benchmark and measure portfolio deviations on each historical date.",
+    "hazard": "Confirm access to dated weights and the selected price or total-return variant. Check display and replication rights.",
+    "trigger": "Attribution requires official index membership and changes at each rebalance.",
+    "url": "https://www.spglobal.com/spdji/en/about-us/data-index-licensing/",
+    "section": "Markets"
+  },
+  {
+    "name": "Euronext NextHistory",
+    "category": "European equities",
+    "coverage": "European market history covering end-of-day summaries, trades, top quotes and order book events.",
+    "use": "Compare European cash markets using exchange calendars, dividends and adjustment factors.",
+    "hazard": "Separate central order book trades from reported off-market activity. Check venue and history by product.",
+    "trigger": "A European event study needs venue-specific timestamps or corporate actions.",
+    "url": "https://www.euronext.com/en/products-services/nexthistory",
+    "section": "Markets"
+  },
+  {
+    "name": "Warsaw Stock Exchange GPW",
+    "category": "European equities",
+    "coverage": "Warsaw main market, NewConnect, Catalyst and related real-time or delayed offerings.",
+    "use": "Connect local equity and bond research to Warsaw trading sessions.",
+    "hazard": "GPW specifies different display and non-display uses. Delayed redistribution also requires an agreement.",
+    "trigger": "Polish client coverage requires authorized Warsaw-market data.",
+    "url": "https://www.gpw.pl/market-data",
+    "section": "Markets"
+  },
+  {
+    "name": "JPX J-Quants Pro",
+    "category": "Asian equities",
+    "coverage": "Japanese market history including issue-level activity and daily margin balances.",
+    "use": "Relate a stock move to trading activity and changes in outstanding margin positions.",
+    "hazard": "Check publication lag and issue coverage. Map Japanese trading dates to the information available at decision time.",
+    "trigger": "Japanese stock research needs issue-level volume and margin data.",
+    "url": "https://www.jpx.co.jp/english/markets/other-data-services/j-quants-pro/",
+    "section": "Markets"
+  },
+  {
+    "name": "NSE India Market Data",
+    "category": "Asian equities",
+    "coverage": "Indian cash, derivatives and debt feeds with multiple levels of book depth.",
+    "use": "Compare top-of-book and deeper liquidity in Indian equities and derivatives.",
+    "hazard": "Different feed tiers show different depth. Check segment rights and direct or authorized vendor connectivity.",
+    "trigger": "An Indian universe needs exchange-level intraday spreads or depth.",
+    "url": "https://www.nseindia.in/static/market-data/real-time-data-subscription",
+    "section": "Markets"
+  },
+  {
+    "name": "US Treasury XML Feeds",
+    "category": "Rates",
+    "coverage": "US Treasury daily nominal and real par yield curves by tenor.",
+    "use": "Measure yield changes in basis points and construct parallel and slope stress scenarios.",
+    "hazard": "Par yields cannot be used directly as zero-coupon discount rates. Check missing tenors and publication date.",
+    "trigger": "A portfolio needs observable daily USD curve shocks.",
+    "url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "section": "Markets"
+  },
+  {
+    "name": "New York Fed SOFR",
+    "category": "Rates",
+    "coverage": "Daily secured overnight USD financing benchmark based on Treasury repo transactions.",
+    "use": "Build a dated overnight funding benchmark for carry comparisons.",
+    "hazard": "Separate observation and publication timestamps. Borrowing and margin costs can differ materially from SOFR.",
+    "trigger": "A USD return series needs a dated overnight benchmark.",
+    "url": "https://www.newyorkfed.org/markets/reference-rates/sofr",
+    "section": "Markets"
+  },
+  {
+    "name": "ICE Pricing and Analytics",
+    "category": "Fixed income",
+    "coverage": "End-of-day and continuous evaluated fixed-income prices and liquidity indicators.",
+    "use": "Monitor thinly traded bond marks alongside observable transactions.",
+    "hazard": "An evaluated price may differ from a tradable quote. Retain evaluation time, price basis and liquidity flags.",
+    "trigger": "Bond positions lack recent prints and need independent evaluated marks.",
+    "url": "https://www.ice.com/market-data/pricing-and-analytics",
+    "section": "Markets"
+  },
+  {
+    "name": "LSEG Tick History Query",
+    "category": "Tick data",
+    "coverage": "Cloud queries over historical multi-asset tick data from LSEG feeds.",
+    "use": "Align international quotes and trades around major cross-market events.",
+    "hazard": "History varies by instrument and field. Verify local sessions, timestamp conventions and data permissions.",
+    "trigger": "Cross-asset studies need granular historical coverage across regions.",
+    "url": "https://www.lseg.com/en/data-analytics/market-data/data-feeds/tick-history/tick-history-query",
+    "section": "Markets"
+  },
+  {
+    "name": "Bloomberg B-PIPE",
+    "category": "Institutional feeds",
+    "coverage": "Normalized real-time multi-asset feed with enterprise delivery options.",
+    "use": "Align price sources and identifiers across institutional research desks.",
+    "hazard": "Verify exchange access, field definitions and downstream use rights for every display or application.",
+    "trigger": "Multiple desks need a common real-time feed under enterprise controls.",
+    "url": "https://professional.bloomberg.com/products/data/enterprise-catalog/real-time-data-feed/",
+    "section": "Markets"
+  },
+  {
+    "name": "OANDA v20 Pricing",
+    "category": "FX",
+    "coverage": "Account-specific foreign exchange bid and ask prices and streaming updates.",
+    "use": "Test currency translation and spread-sensitive returns using consistent quote sides.",
+    "hazard": "The stream samples up to four prices per second per instrument and can miss intervening prices.",
+    "trigger": "Portfolio reporting requires intraday FX bid and ask observations.",
+    "url": "https://developer.oanda.com/rest-live-v20/pricing-ep/",
+    "section": "Markets"
+  },
+  {
+    "name": "Coinbase Exchange WebSocket",
+    "category": "Crypto",
+    "coverage": "Venue-specific product trades, order book snapshots and updates.",
+    "use": "Reconstruct a crypto book and measure liquidity around events.",
+    "hazard": "Rebuild state after feed interruptions and treat liquidity as venue-specific. Set an explicit daily cutoff.",
+    "trigger": "A continuous digital asset market needs venue-level depth and trade replay.",
+    "url": "https://docs.cdp.coinbase.com/exchange/websocket-feed/channels",
+    "section": "Markets"
+  },
+  {
+    "name": "Massive Stock News",
+    "category": "News",
+    "coverage": "Ticker-linked stories with publisher, article link, sentiment and reasoning.",
+    "use": "Explain a stock’s news score with a link to the original article.",
+    "hazard": "Check for missing ticker insights and confirm rights to show article summaries.",
+    "trigger": "Users need to inspect the evidence behind an equity alert.",
+    "url": "https://massive.com/docs/rest/stocks/news",
+    "section": "News & expectations"
+  },
+  {
+    "name": "Benzinga News API",
+    "category": "News",
+    "coverage": "Structured news filtered by ticker, channel, date and update time.",
+    "use": "Capture changed headlines alongside the versions first shown to researchers.",
+    "hazard": "A page-size times page-number limit of 10,000 can truncate backfills. Check removals separately.",
+    "trigger": "Corrections or high-volume news days are breaking the replay timeline.",
+    "url": "https://docs.benzinga.com/api-reference/news-api/get-news-items",
+    "section": "News & expectations"
+  },
+  {
+    "name": "Alpha Vantage News & Sentiment",
+    "category": "News",
+    "coverage": "Stock, currency and crypto news with topic and time filters.",
+    "use": "Surface articles connecting an asset to a policy change or another market.",
+    "hazard": "Multiple tickers in one query require joint mentions. Query separately for watchlist coverage.",
+    "trigger": "The watchlist spans asset classes and needs a common news search.",
+    "url": "https://www.alphavantage.co/documentation/#news-sentiment",
+    "section": "News & expectations"
+  },
+  {
+    "name": "RavenPack News Analytics",
+    "category": "News",
+    "coverage": "News and social coverage with sentiment, relevance, novelty and topic scores.",
+    "use": "Rank material new developments above repeated coverage.",
+    "hazard": "Validate novelty windows, changes to scoring models and rights to display derived scores.",
+    "trigger": "Simple headline matching misses reworded stories that distort event counts.",
+    "url": "https://www.ravenpack.com/products/edge/data/news-analytics",
+    "section": "News & expectations"
+  },
+  {
+    "name": "LSEG News Analytics",
+    "category": "News",
+    "coverage": "Reuters-powered news with company sentiment, relevance and novelty metadata.",
+    "use": "Compare issuer-specific tone with the original market-moving news sequence.",
+    "hazard": "Check separate entitlements for story text, analytics and historical storage.",
+    "trigger": "Researchers need structured company news with a consistent editorial source.",
+    "url": "https://developers.lseg.com/en/product/news/news_analytics",
+    "section": "News & expectations"
+  },
+  {
+    "name": "San Francisco Fed Daily News Sentiment Index",
+    "category": "Sentiment",
+    "coverage": "Smoothed daily US economic news sentiment from newspapers, updated weekly.",
+    "use": "Compare company-level sentiment with the broader US economic news cycle.",
+    "hazard": "Use the weekly release date for backtests. A daily observation may appear days later.",
+    "trigger": "Researchers need an independent macro benchmark for their headline model.",
+    "url": "https://www.frbsf.org/research-and-insights/data-and-indicators/daily-news-sentiment-index/",
+    "section": "News & expectations"
+  },
+  {
+    "name": "Stocktwits Firestream",
+    "category": "Social",
+    "coverage": "Symbol-level sentiment charts, message streams and ticker reference data.",
+    "use": "Compare investor discussion and sentiment with professional news on each ticker.",
+    "hazard": "Thin message counts and coordinated activity can skew readings. Verify display rights.",
+    "trigger": "The desk needs to separate retail attention from newsroom coverage.",
+    "url": "https://firestream.stocktwits.com/",
+    "section": "News & expectations"
+  },
+  {
+    "name": "X Recent Post Search",
+    "category": "Social",
+    "coverage": "Recent public posts matching search terms with time and pagination controls.",
+    "use": "Review new narratives around cashtags and issuer names before scoring them.",
+    "hazard": "Search hits require entity matching and spam checks. Verify archive and deletion requirements.",
+    "trigger": "A fast-moving story is appearing on social channels ahead of established coverage.",
+    "url": "https://docs.x.com/x-api/posts/search-posts-recent",
+    "section": "News & expectations"
+  },
+  {
+    "name": "Santiment Weighted Sentiment",
+    "category": "Social",
+    "coverage": "Crypto sentiment balance adjusted for unique social volume.",
+    "use": "Flag unusual crowd reaction relative to each token’s normal discussion levels.",
+    "hazard": "Check the lookback and source mix before comparing scores with equity sentiment.",
+    "trigger": "Large tokens dominate raw mention counts and obscure smaller assets.",
+    "url": "https://academy.santiment.net/metrics/sentiment-metrics/weighted-sentiment-metrics/",
+    "section": "News & expectations"
+  },
+  {
+    "name": "FMP Financial Estimates",
+    "category": "Estimates",
+    "coverage": "Analyst projections for company revenue, earnings per share and other financial metrics.",
+    "use": "Show projected revenue and earnings next to reported results.",
+    "hazard": "Confirm dated forecast snapshots exist before using past consensus in a backtest.",
+    "trigger": "Earnings pages need an initial company forecast comparison.",
+    "url": "https://site.financialmodelingprep.com/developer/docs/stable/financial-estimates",
+    "section": "News & expectations"
+  },
+  {
+    "name": "Intrinio EPS Estimates",
+    "category": "Estimates",
+    "coverage": "Consensus earnings per share, historical actuals and surprise tracking.",
+    "use": "Build an earnings surprise history for each covered stock.",
+    "hazard": "Check historical access separately and align split adjustments and earnings definitions.",
+    "trigger": "Analysts need comparable earnings surprises across several reporting cycles.",
+    "url": "https://intrinio.com/products/eps-estimates",
+    "section": "News & expectations"
+  },
+  {
+    "name": "LSEG I/B/E/S Broker Estimates",
+    "category": "Estimates",
+    "coverage": "Broker forecasts, recommendations, contributor details, footnotes and reporting calendars.",
+    "use": "Investigate which forecast changes explain a shift in consensus.",
+    "hazard": "Check contributor-level rights, forecast timestamps and comparability of fiscal periods.",
+    "trigger": "Aggregate revisions conceal disagreement among contributing analysts.",
+    "url": "https://www.lseg.com/en/data-catalogue/company-data/ibes-estimates/broker-estimates",
+    "section": "News & expectations"
+  },
+  {
+    "name": "S&P Global Visible Alpha",
+    "category": "Estimates",
+    "coverage": "Consensus forecasts for industry-specific operating metrics and financial line items.",
+    "use": "Break down a forecast change into drivers such as volume, price or margin.",
+    "hazard": "Confirm issuer coverage and reconcile metric definitions across companies and periods.",
+    "trigger": "Revenue and earnings alone cannot explain a sector investment thesis.",
+    "url": "https://www.spglobal.com/market-intelligence/en/solutions/visible-alpha",
+    "section": "News & expectations"
+  },
+  {
+    "name": "GDELT Event Database",
+    "category": "Mapped events",
+    "coverage": "Media-derived events with actors, action codes, locations and mentions.",
+    "use": "Cluster reports of geopolitical events and trace their spread across news outlets.",
+    "hazard": "Distinguish event coordinates from actor locations. Repeated reports may share one origin.",
+    "trigger": "The map needs broad geopolitical discovery beyond financial headlines.",
+    "url": "https://data.gdeltproject.org/documentation/GDELT-Event_Codebook-V2.0.pdf",
+    "section": "News & expectations"
+  },
+  {
+    "name": "ACLED Events",
+    "category": "Mapped events",
+    "coverage": "Geocoded conflict and protest records with event types and location precision codes.",
+    "use": "Flag unrest near operating sites and show uncertainty around each location.",
+    "hazard": "Lower-precision coordinates can misclassify site exposure. Verify permitted commercial use.",
+    "trigger": "Security analysts need documented local conflict events near assets or trade routes.",
+    "url": "https://acleddata.com/api-documentation/acled-endpoint",
+    "section": "News & expectations"
+  },
+  {
+    "name": "NASA EONET",
+    "category": "Mapped events",
+    "coverage": "Natural events with dated point or polygon geometries and source references.",
+    "use": "Overlay changing hazard footprints on ports, suppliers and operating sites.",
+    "hazard": "Midnight UTC may indicate missing time detail. Coverage is unsuitable for exact intraday timing.",
+    "trigger": "Users need to follow the changing footprint of a storm or wildfire.",
+    "url": "https://eonet.gsfc.nasa.gov/docs/v3",
+    "section": "News & expectations"
+  },
+  {
+    "name": "USGS Earthquake Catalog",
+    "category": "Mapped events",
+    "coverage": "Earthquakes searchable by location, time, depth and magnitude.",
+    "use": "Identify facilities near recorded earthquakes for follow-up research.",
+    "hazard": "Magnitudes and locations can change. Epicentral distance alone cannot establish damage.",
+    "trigger": "The desk needs reproducible seismic event searches around factories and infrastructure.",
+    "url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+    "section": "News & expectations"
+  },
+  {
+    "name": "FRED / ALFRED",
+    "category": "Macro",
+    "coverage": "Economic time series and past releases where archived.",
+    "use": "Rebuild a macro signal using data known on a historical date.",
+    "hazard": "Real-time dates lack intraday precision. Verify actual release time and rights per series.",
+    "trigger": "Backtests use inflation, payrolls or GDP that later changed.",
+    "url": "https://fred.stlouisfed.org/docs/api/fred/realtime_period.html",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "ECB euro area yield curves",
+    "category": "Rates",
+    "coverage": "Daily spot, forward and par curves for euro area government bonds.",
+    "use": "Model EUR duration, slope changes and maturity-specific shocks.",
+    "hazard": "Separate AAA from all issuers. Check business dates and distinguish estimates from traded yields.",
+    "trigger": "A EUR portfolio needs more than a parallel rate shock.",
+    "url": "https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_area_yield_curves/html/index.en.html",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "Narodowy Bank Polski API",
+    "category": "FX",
+    "coverage": "Official PLN exchange rate tables and gold prices.",
+    "use": "Translate portfolio values into PLN and reconcile daily FX changes.",
+    "hazard": "Tables A and B use middle rates. Table C uses bid and ask. Check publication dates.",
+    "trigger": "Polish investors need a consistent PLN reporting basis.",
+    "url": "https://api.nbp.pl/en.html",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "Eurostat dissemination API",
+    "category": "Macro",
+    "coverage": "Harmonised European statistical datasets and metadata.",
+    "use": "Compare inflation and industrial changes across EU economies.",
+    "hazard": "The current database lacks prior versions. Save dated extracts and check seasonal adjustments.",
+    "trigger": "Comparisons require consistent cross-country definitions.",
+    "url": "https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-introduction",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "Statistics Poland Local Data Bank",
+    "category": "Regional",
+    "coverage": "Economic, social and environmental data for Polish regions and municipalities.",
+    "use": "Overlay local economic indicators on a Polish asset map.",
+    "hazard": "Verify boundary changes, available geography and observation year for each variable.",
+    "trigger": "A Polish facility or property portfolio needs local context.",
+    "url": "https://bdl.stat.gov.pl/api/v1/",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "World Bank Indicators API",
+    "category": "Macro",
+    "coverage": "Global country series including World Development Indicators.",
+    "use": "Compare country exposure against structural economic indicators.",
+    "hazard": "Check the database, reference year and country gaps before ranking peers.",
+    "trigger": "The map needs comparable long-run context beyond Europe.",
+    "url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "SEC EDGAR APIs",
+    "category": "Fundamentals",
+    "coverage": "Issuer filings and standardised XBRL company facts.",
+    "use": "Trace earnings and balance-sheet metrics to a dated filing.",
+    "hazard": "Aggregated facts omit custom tags. Reconcile fiscal periods, units and amended filings.",
+    "trigger": "An analyst needs evidence behind a reported ratio.",
+    "url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "SEC Form 13F data sets",
+    "category": "Positioning",
+    "coverage": "Quarterly filings of covered holdings by institutional managers.",
+    "use": "Compare disclosed manager positions between reporting periods.",
+    "hazard": "Use public filing dates and amendments. Holdings alone cannot reconstruct net hedge-fund risk.",
+    "trigger": "Research requires changes in disclosed institutional ownership.",
+    "url": "https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "SEC Form N-PORT data sets",
+    "category": "Funds",
+    "coverage": "Public portfolio disclosures from covered US registered funds and ETFs.",
+    "use": "Estimate shared holdings and concentration across funds.",
+    "hazard": "Distinguish portfolio dates from public availability. Exclude uncovered fund types and flag stale positions.",
+    "trigger": "Two funds may give the portfolio overlapping issuer exposure.",
+    "url": "https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "CFTC Commitments of Traders",
+    "category": "Positioning",
+    "coverage": "Trader positioning in futures and options. CFTC announced a twice-weekly schedule from 16 December 2026.",
+    "use": "Track positioning extremes versus the contract’s own history.",
+    "hazard": "Use each actual release time and vintage, including holiday changes. Keep futures-only and combined reports distinct.",
+    "trigger": "Commodity or financial futures research needs crowding context.",
+    "url": "https://www.cftc.gov/PressRoom/PressReleases/9336-26",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "BIS consolidated banking statistics",
+    "category": "Bank exposure",
+    "coverage": "Banking groups’ worldwide claims aggregated across reporting systems.",
+    "use": "Trace country risk on immediate counterparty and guarantor bases.",
+    "hazard": "These measures overlap. Do not sum them or infer an individual bank’s positions.",
+    "trigger": "A country shock could shift losses across guarantees.",
+    "url": "https://data.bis.org/topics/CBS",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "BIS locational banking statistics",
+    "category": "Bank exposure",
+    "coverage": "International banking positions by office residence and currency.",
+    "use": "Map cross-border funding and currency concentrations.",
+    "hazard": "Office location differs from group nationality. Adjust for exchange rates and series breaks.",
+    "trigger": "A funding shock requires currency and booking-location context.",
+    "url": "https://data.bis.org/topics/LBS",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "GLEIF API",
+    "category": "Identifiers",
+    "coverage": "Legal entity records, ownership information and mapped identifiers.",
+    "use": "Resolve issuers and link subsidiaries to reporting groups.",
+    "hazard": "Fuzzy matches need verification. Check relationship dates and missing ownership records.",
+    "trigger": "Issuer names differ across holdings, filings and headlines.",
+    "url": "https://www.gleif.org/en/lei-data/gleif-api",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "US EIA Open Data",
+    "category": "Energy",
+    "coverage": "Electricity, petroleum and gas data including weekly US gas storage.",
+    "use": "Compare inventory changes with seasonal patterns and energy exposure.",
+    "hazard": "Check units, geography and the publication date separately from the reporting week.",
+    "trigger": "An energy price move needs physical-market context.",
+    "url": "https://www.eia.gov/opendata/",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "UN Comtrade",
+    "category": "Supply chain",
+    "coverage": "Monthly and annual merchandise trade by product, reporter and trading partner.",
+    "use": "Estimate country-level import dependence for a disrupted product.",
+    "hazard": "Harmonise product code editions and missing periods. Country flows cannot establish supplier contracts.",
+    "trigger": "A tariff or export restriction raises a sourcing question.",
+    "url": "https://comtrade.un.org/en/",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "FactSet Revere Supply Chain Relationships",
+    "category": "Supply chain",
+    "coverage": "Company relationships including customers, suppliers, partners and competitors.",
+    "use": "Trace second-order exposures from a disrupted supplier to held companies.",
+    "hazard": "Separate direct and reverse disclosures. Verify historical coverage, revenue weights and display rights.",
+    "trigger": "A country-level disruption must be linked to specific issuers.",
+    "url": "https://www.factset.com/marketplace/catalog/product/factset-revere-supply-chain-relationships",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "New York Fed Global Supply Chain Pressure Index",
+    "category": "Supply chain",
+    "coverage": "Global pressure index combining transportation and manufacturing indicators.",
+    "use": "Compare a local incident with wider supply-chain conditions.",
+    "hazard": "A global composite cannot identify a disrupted route. Verify release vintages before backtesting.",
+    "trigger": "Analysts need to separate local disruptions from broad stress.",
+    "url": "https://www.newyorkfed.org/research/policy/gscpi",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "Copernicus ERA5 hourly single levels",
+    "category": "Weather",
+    "coverage": "Global gridded historical weather reanalysis from 1940 onward.",
+    "use": "Measure heat and wind anomalies near energy or agricultural assets.",
+    "hazard": "Preliminary ERA5T can change. Reanalysis is retrospective and unsuitable as a contemporaneous forecast.",
+    "trigger": "A physical risk map needs a consistent historical baseline.",
+    "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "NOAA Climate Data Online API",
+    "category": "Weather",
+    "coverage": "Weather and climate observations by station, location and date.",
+    "use": "Cross-check a local weather shock with nearby station measurements.",
+    "hazard": "Check station coverage, missing readings, units and distance to the asset.",
+    "trigger": "A gridded estimate needs an independent local observation.",
+    "url": "https://www.ncei.noaa.gov/cdo-web/webservices/v2",
+    "section": "Macro & holdings"
+  },
+  {
+    "name": "ORATS Data API",
+    "category": "Options",
+    "coverage": "Historical options, implied volatility surfaces and skew measures.",
+    "use": "Compare downside skew with news tone.",
+    "hazard": "Compare expiry, delta, dividend assumptions, volatility units and sampling times.",
+    "trigger": "Option quote snapshots are too sparse to fit stable surfaces.",
+    "url": "https://orats.com/data-api",
+    "section": "Specialist feeds"
+  },
+  {
+    "name": "ICE Brent Crude Futures",
+    "category": "Futures",
+    "coverage": "Contract specification and trading rules for ICE Brent.",
+    "use": "Resolve the Brent month, benchmark and settlement convention before calculating a return.",
+    "hazard": "Product specifications alone do not supply bars. Verify exchange and roll rule for each vendor ticker.",
+    "trigger": "An oil scenario includes Brent or a WTI–Brent spread.",
+    "url": "https://www.ice.com/products/219/Brent-Crude-Futures",
+    "section": "Specialist feeds"
+  },
+  {
+    "name": "ICE US Dollar Index",
+    "category": "Indices",
+    "coverage": "Official ICE currency index family including DXY.",
+    "use": "Separate the dollar index from a futures contract and a single FX pair.",
+    "hazard": "Verify source code, index timestamps, spot versus futures and entitlement.",
+    "trigger": "The dollar basket becomes a risk factor.",
+    "url": "https://www.ice.com/fixed-income-data-services/index-solutions/currency-indices",
+    "section": "Specialist feeds"
+  },
+  {
+    "name": "Cboe Global Indices Feed",
+    "category": "Indices",
+    "coverage": "Streaming index values, including VIX and SPX.",
+    "use": "Confirm a VIX level against the index provider.",
+    "hazard": "Do not substitute a volatility future, option settlement or ETF. Clarify external display rights.",
+    "trigger": "A research alert uses the official volatility index.",
+    "url": "https://www.cboe.com/data/global-indices-feed",
+    "section": "Specialist feeds"
+  },
+  {
+    "name": "FINRA Equity Short Interest",
+    "category": "Positioning",
+    "coverage": "Reported short positions in US equities.",
+    "use": "Check whether a squeeze narrative has support in reported positions.",
+    "hazard": "Keep the publication date and settlement date separate. Daily short-sale volume measures a different quantity.",
+    "trigger": "An analyst needs to measure crowding in a US stock.",
+    "url": "https://www.finra.org/finra-data/browse-catalog/equity-short-interest",
+    "section": "Specialist feeds"
+  },
+  {
+    "name": "LSEG MarketPsych",
+    "category": "Sentiment",
+    "coverage": "News and social-media language signals across markets.",
+    "use": "Compare news and crowd reactions with source-specific histories.",
+    "hazard": "Require explicit source filtering to exclude blogs. Decline opaque blends if the provider cannot isolate sources.",
+    "trigger": "Multilingual sentiment is material and source controls pass a sample audit.",
+    "url": "https://www.lseg.com/en/data-analytics/market-data/quantitative-economic-data-solutions/marketpsych-analytics-and-models",
+    "section": "Specialist feeds"
+  },
+  {
+    "name": "Kraken WebSocket v2",
+    "category": "Crypto",
+    "coverage": "Spot book top and recent trade data for supported pairs.",
+    "use": "Compare venue-specific BTC/USD and ETH/USD spreads.",
+    "hazard": "Keep venues separate. Compare the same product and UTC window with fresh quotes on both sides.",
+    "trigger": "A single exchange outage or venue spread materially affects alerts.",
+    "url": "https://docs.kraken.com/api/docs/websocket-v2/ticker/",
+    "section": "Specialist feeds"
+  },
+  {
+    "name": "FactSet Fundamentals",
+    "category": "Fundamentals",
+    "coverage": "Company financial statements and standardized fundamentals.",
+    "use": "Check reported figures across countries and accounting conventions.",
+    "hazard": "Confirm dated versions and filing timestamps before replaying history.",
+    "trigger": "Coverage extends beyond the chosen public filing sources.",
+    "url": "https://www.factset.com/marketplace/catalog/product/factset-fundamentals",
+    "section": "Specialist feeds"
+  },
+  {
+    "name": "Tiingo End-of-Day",
+    "category": "Equities",
+    "coverage": "End-of-day OHLCV, adjusted prices, dividend and split fields.",
+    "use": "Compare long-run daily returns and reconstruct corporate actions.",
+    "hazard": "Check raw versus adjusted conventions. An end-of-day close cannot replace a minute bar.",
+    "trigger": "The desk needs a daily price challenger with explicit corporate action fields.",
+    "url": "https://www.tiingo.com/documentation/end-of-day",
+    "section": "Specialist feeds"
+  },
+  {
+    "name": "Tiingo News",
+    "category": "News",
+    "coverage": "News records linked to tickers and publication times.",
+    "use": "Compare first discovery of the same headline across suppliers.",
+    "hazard": "Enforce publisher and item eligibility. Use actual receipt and review timestamps for research availability.",
+    "trigger": "The existing provider misses material events or is too slow for the holding period.",
+    "url": "https://www.tiingo.com/documentation/news",
+    "section": "Specialist feeds"
+  }
+]

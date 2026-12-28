@@ -6,7 +6,7 @@ Execution model (no look-ahead):
   ─ Trades entered at bar t+1 OPEN (next-bar execution)
   ─ Stop/target checked intrabar (low vs stop for longs; high vs stop for shorts)
   ─ If price gaps through stop: exit at OPEN of gapping bar (conservative)
-  ─ Transaction cost: 0.05% per side = 0.10% round trip (includes slippage estimate)
+  ─ Transaction cost: base spread plus estimated impact per fill (0.05% fallback)
   ─ Position sizing: 100% of equity, one position at a time
   ─ IS/OOS split: chronological, default 70% in-sample / 30% out-of-sample
 
@@ -245,111 +245,86 @@ def _cost_per_side(entry_price: float, avg_volume: float) -> float:
 def _simulate(closes, highs, lows, opens, dates,
               regimes, raw_sigs, stop_dists, tgt_dists,
               volumes=None) -> tuple:
+    """Execute close signals at the next open, holding a fixed share count.
+
+    Each cost is a fraction of opening equity, using only prior volumes.
+    Opening gaps and scheduled reversals precede intrabar checks. If both
+    barriers are touched and the sequence is unknown, assume stop first.
+    No re-entry on an exit bar. Liquidate any remaining position at the end.
     """
-    Execute trades bar-by-bar.
-    Signal at bar i close → enter at bar i+1 OPEN.
-    Returns (equity_series, trades_list).
-    """
-    n        = len(closes)
-    equity   = np.ones(n, dtype=float)
-    position = None   # None | dict
-    trades   = []
-    # rolling 20-day average volume for market-impact cost model
-    vol_arr  = volumes if volumes is not None else np.zeros(n)
+    n = len(closes)
+    equity = np.ones(n, dtype=float)
+    position = None
+    trades = []
+    vol_arr = volumes if volumes is not None else np.zeros(n)
 
     for i in range(1, n):
-        was_flat = position is None
+        equity[i] = equity[i - 1]
+        signal = raw_sigs[i - 1]
+        opening = float(opens[i])
 
-        # ── check exits for open position ─────────────────────────────────
-        if position is not None:
-            side   = position['side']
-            stop_p = position['stop']
-            tgt_p  = position['target']
-            entry  = position['entry']
-            exit_p = None
-            reason = None
-
-            if side == 1:   # LONG
-                if opens[i] <= stop_p:          # gap-down through stop
-                    exit_p, reason = opens[i], 'stop_gap'
-                elif lows[i] <= stop_p:
-                    exit_p, reason = stop_p, 'stop'
-                elif highs[i] >= tgt_p:
-                    exit_p, reason = tgt_p, 'target'
-                elif raw_sigs[i - 1] == -1:
-                    exit_p, reason = opens[i], 'reversal'
-            else:            # SHORT
-                if opens[i] >= stop_p:
-                    exit_p, reason = opens[i], 'stop_gap'
-                elif highs[i] >= stop_p:
-                    exit_p, reason = stop_p, 'stop'
-                elif lows[i] <= tgt_p:
-                    exit_p, reason = tgt_p, 'target'
-                elif raw_sigs[i - 1] == 1:
-                    exit_p, reason = opens[i], 'reversal'
-
-            if exit_p is not None:
-                avg_vol = float(np.mean(vol_arr[max(0, i - 20):i])) if i > 0 else 0.0
-                cost    = _cost_per_side(entry, avg_vol)
-                ret = side * (exit_p / entry - 1) - 2 * cost
-                equity[i] = equity[i - 1] * (1 + ret)
-                trades.append({
-                    'date':         str(dates[i])[:10],
-                    'symbol':       position.get('symbol', ''),
-                    'side':         'LONG' if side == 1 else 'SHORT',
-                    'entry':        round(float(entry), 4),
-                    'exit':         round(float(exit_p), 4),
-                    'return_pct':   round(float(ret * 100), 3),
-                    'pnl':          round(float(ret * position['equity_in']), 4),
-                    'holding_days': int(i - position['entry_idx']),
-                    'exit_reason':  reason,
-                    'regime':       position.get('regime', 'unknown'),
-                })
-                position = None
-            else:
-                # Mark to market
-                equity[i] = equity[i - 1] * (closes[i] / closes[i - 1]) ** side
-        else:
-            equity[i] = equity[i - 1]
-
-        # ── enter new position (from previous bar's signal) ───────────────
-        if was_flat and raw_sigs[i - 1] != 0 and stop_dists[i - 1] > 0:
-            side    = int(raw_sigs[i - 1])
-            ep      = float(opens[i])
-            stop_p  = ep - side * float(stop_dists[i - 1])
-            tgt_p   = ep + side * float(tgt_dists[i - 1])
+        if position is None:
+            if signal == 0 or not stop_dists[i - 1] > 0 or equity[i] <= 0:
+                continue
+            side = int(signal)
+            avg_vol = float(np.mean(vol_arr[max(0, i - 20):i]))
             position = {
-                'side':      side,
-                'entry':     ep,
-                'stop':      stop_p,
-                'target':    tgt_p,
+                'side': side,
+                'entry': opening,
+                'stop': opening - side * float(stop_dists[i - 1]),
+                'target': opening + side * float(tgt_dists[i - 1]),
                 'entry_idx': i,
                 'equity_in': float(equity[i]),
-                'symbol':    '',
-                'regime':    regimes[i - 1] if i > 0 else 'unknown',
+                'entry_cost': _cost_per_side(opening, avg_vol),
+                'symbol': '',
+                'regime': regimes[i - 1],
             }
 
-    # Close any open position at final bar
-    if position is not None:
-        side    = position['side']
-        entry   = position['entry']
-        ep      = float(closes[-1])
-        avg_vol = float(np.mean(vol_arr[max(0, n - 20):n])) if n > 0 else 0.0
-        cost    = _cost_per_side(entry, avg_vol)
-        ret     = side * (ep / entry - 1) - 2 * cost
-        equity[-1] = equity[-2] * (1 + ret)
+        side = position['side']
+        entry = position['entry']
+        stop = position['stop']
+        target = position['target']
+        adverse = lows[i] if side == 1 else highs[i]
+        favorable = highs[i] if side == 1 else lows[i]
+        exit_p, reason = None, None
+        if side * (opening - stop) <= 0:
+            exit_p, reason = opening, 'stop_gap'
+        elif side * (opening - target) >= 0:
+            # Assume no improvement on an existing take-profit limit.
+            exit_p, reason = target, 'target'
+        elif signal == -side:
+            exit_p, reason = opening, 'reversal'
+        elif side * (adverse - stop) <= 0:
+            exit_p, reason = stop, 'stop'
+        elif side * (favorable - target) >= 0:
+            exit_p, reason = target, 'target'
+        elif i == n - 1:
+            exit_p, reason = float(closes[i]), 'end_of_period'
+
+        # Both open marks and closed trades use the original capital. Applying
+        # the full return to yesterday's mark would count interim P&L twice.
+        mark = float(closes[i]) if exit_p is None else exit_p
+        ret = side * (mark / entry - 1) - position['entry_cost']
+        if exit_p is not None:
+            avg_vol = float(np.mean(vol_arr[max(0, i - 20):i]))
+            ret -= _cost_per_side(exit_p, avg_vol)
+        equity[i] = position['equity_in'] * (1 + ret)
+
+        if exit_p is None:
+            continue
         trades.append({
-            'date':         str(dates[-1])[:10],
-            'symbol':       position.get('symbol', ''),
+            'date':         str(dates[i])[:10],
+            'symbol':       position['symbol'],
             'side':         'LONG' if side == 1 else 'SHORT',
             'entry':        round(float(entry), 4),
-            'exit':         round(float(ep), 4),
+            'exit':         round(float(exit_p), 4),
             'return_pct':   round(float(ret * 100), 3),
             'pnl':          round(float(ret * position['equity_in']), 4),
-            'holding_days': int((len(closes) - 1) - position['entry_idx']),
-            'exit_reason':  'end_of_period',
-            'regime':       position.get('regime', 'unknown'),
+            'holding_days': int(i - position['entry_idx']),
+            'exit_reason':  reason,
+            'regime':       position['regime'],
         })
+        position = None
 
     return equity, trades
 
@@ -391,39 +366,31 @@ def _r(v) -> Optional[float]:
         return None
 
 
-def _deflated_sharpe(daily_ret: np.ndarray, n_trials: int = 4) -> Optional[float]:
+def _deflated_sharpe(daily_ret: np.ndarray, *, n_trials=None, trial_sr_std=None) -> Optional[float]:
+    """Bailey & López de Prado (2014), Eq. 1. Inputs are in daily units.
+
+    The caller needs an independent trial count and the cross-trial standard
+    deviation of daily Sharpe ratios. Neither follows from one equity path.
+    https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf
     """
-    Deflated Sharpe Ratio (Bailey & Lopez de Prado 2014).
-
-    Accounts for multiple strategy testing by deflating the observed Sharpe
-    by the expected maximum Sharpe under the null of no skill.
-
-    Returns DSR ∈ [0, 1] (probability that the strategy has a positive SR).
-    """
-    from scipy.stats import norm as _norm
-    T = len(daily_ret)
-    if T < 30:
+    if (type(n_trials) is not int or n_trials < 2 or trial_sr_std is None
+            or not math.isfinite(trial_sr_std) or trial_sr_std <= 0):
         return None
-    std = daily_ret.std()
-    if std == 0:
+    from scipy.stats import norm
+    n = len(daily_ret)
+    if n < 30 or not np.isfinite(daily_ret).all() or np.ptp(daily_ret) == 0:
         return None
-    sr_hat_obs = float(daily_ret.mean() / std)   # per-observation SR
-
-    gamma3 = float(np.mean((daily_ret - daily_ret.mean()) ** 3) / (std ** 3 + 1e-12))
-    gamma4 = float(np.mean((daily_ret - daily_ret.mean()) ** 4) / (std ** 4 + 1e-12))
-    excess_kurt = gamma4 - 3.0
-
-    # Expected maximum SR under H0 for n_trials strategies
-    euler_gamma = 0.5772156649
-    z1 = _norm.ppf(1.0 - 1.0 / max(n_trials, 1))
-    z2 = _norm.ppf(1.0 - 1.0 / (max(n_trials, 1) * np.e))
-    sr_star_obs = (1 - euler_gamma) * z1 + euler_gamma * z2
-
-    denom_sq = 1.0 - gamma3 * sr_hat_obs + (excess_kurt / 4.0) * sr_hat_obs ** 2
-    if denom_sq <= 0:
-        denom_sq = 1.0
-    z_stat = (sr_hat_obs - sr_star_obs) * np.sqrt(T - 1) / np.sqrt(max(denom_sq, 1e-10))
-    return _r(float(_norm.cdf(z_stat)))
+    sr = float(daily_ret.mean() / daily_ret.std(ddof=1))
+    standardized = (daily_ret - daily_ret.mean()) / daily_ret.std()
+    skew = float(np.mean(standardized ** 3))
+    kurt = float(np.mean(standardized ** 4))
+    gamma = 0.5772156649
+    benchmark = trial_sr_std * ((1 - gamma) * norm.isf(1 / n_trials)
+                                + gamma * norm.isf(1 / (n_trials * np.e)))
+    variance_term = 1 - skew * sr + (kurt - 1) * sr ** 2 / 4
+    if variance_term <= 0:
+        return None
+    return _r(norm.cdf((sr - benchmark) * np.sqrt((n - 1) / variance_term)))
 
 
 # ── metrics block ─────────────────────────────────────────────────────────────
@@ -431,15 +398,14 @@ def _deflated_sharpe(daily_ret: np.ndarray, n_trials: int = 4) -> Optional[float
 def _metrics_block(equity: np.ndarray, dates) -> dict:
     if len(equity) < 2:
         return {}
-    n_years   = len(equity) / 252
+    n_years   = (len(equity) - 1) / 252
     daily_ret = np.diff(np.log(np.maximum(equity, 1e-10)))
     total_ret = float(equity[-1] / equity[0] - 1)
     cagr      = float((equity[-1] / equity[0]) ** (1 / n_years) - 1) if n_years > 0 else 0.0
     vol_ann   = float(daily_ret.std() * np.sqrt(252))
-    neg_ret   = daily_ret[daily_ret < 0]
-    downside  = float(neg_ret.std() * np.sqrt(252)) if len(neg_ret) > 0 else 1e-10
+    downside  = float(np.sqrt(252 * np.mean(np.minimum(daily_ret, 0) ** 2)))
     sharpe    = float(daily_ret.mean() / daily_ret.std() * np.sqrt(252)) if daily_ret.std() > 0 else 0.0
-    sortino   = float(daily_ret.mean() * 252 / downside) if downside > 0 else 0.0
+    sortino   = float(daily_ret.mean() * 252 / downside) if downside > 0 else None
     dd        = _drawdown(equity)
     max_dd    = float(dd.min())
     avg_dd    = float(dd[dd < 0].mean()) if (dd < 0).any() else 0.0
@@ -447,7 +413,7 @@ def _metrics_block(equity: np.ndarray, dates) -> dict:
     pos_months = sum(1 for m in monthly if m > 0) / len(monthly) if monthly else 0.5
     best_m    = float(max(monthly)) if monthly else 0.0
     worst_m   = float(min(monthly)) if monthly else 0.0
-    dsr = _deflated_sharpe(daily_ret, n_trials=4)
+    dsr = _deflated_sharpe(daily_ret)
     return {
         'total_return':        _r(total_ret),
         'cagr':                _r(cagr),
@@ -468,12 +434,12 @@ def _trade_stats(trades: list) -> dict:
         return {
             'win_rate': 0, 'avg_win': 0, 'avg_loss': 0, 'median_trade': 0,
             'avg_holding_days': 0, 'positive_months_pct': 0, 'positive_quarters_pct': 0,
-            'profit_factor': 0, 'n_trades': 0,
+            'profit_factor': None, 'n_trades': 0,
         }
     rets     = [t['return_pct'] for t in trades]
     wins     = [r for r in rets if r > 0]
-    losses   = [r for r in rets if r <= 0]
-    pf       = (sum(wins) / abs(sum(losses))) if losses and sum(wins) > 0 else 0.0
+    losses   = [r for r in rets if r < 0]
+    pf       = (sum(wins) / abs(sum(losses))) if losses else None
     hold_days = [t['holding_days'] for t in trades]
     return {
         'n_trades':             len(trades),
@@ -513,27 +479,14 @@ def _generate_notes(metrics: dict, trade_stats: dict, regime_breakdown: list) ->
     vol   = metrics.get('annualized_vol', 0) or 0
     oos_sh = metrics.get('oos_sharpe', 0) or 0
 
-    # Summary
-    if sh > 1.5 and ovf == 'LOW':
-        summary = (f"Strong risk-adjusted performance with Sharpe {sh:.2f} and low overfitting risk. "
-                   f"CAGR of {cagr*100:.1f}% with max drawdown {dd*100:.1f}% is an institutional-grade profile. "
-                   f"OOS Sharpe of {oos_sh:.2f} suggests generalisability — worth continuing to validate.")
-    elif sh > 0.8 and ovf in ('LOW', 'MEDIUM'):
-        summary = (f"Acceptable risk-adjusted returns (Sharpe {sh:.2f}, CAGR {cagr*100:.1f}%). "
-                   f"Max drawdown {dd*100:.1f}% is within manageable range. "
-                   f"OOS Sharpe of {oos_sh:.2f} shows {('reasonable' if deg < 0.45 else 'notable')} performance decay — monitor regime sensitivity before deploying.")
-    elif sh <= 0 or cagr <= 0:
-        summary = (f"Strategy does not produce positive risk-adjusted returns in this period. "
-                   f"Sharpe {sh:.2f} and CAGR {cagr*100:.1f}% indicate the current configuration should be rejected or reparametrised.")
-    else:
-        summary = (f"Marginal performance (Sharpe {sh:.2f}, CAGR {cagr*100:.1f}%). "
-                   f"Results are below institutional deployment threshold. "
-                   f"High overfitting risk ({ovf}) warrants scepticism — OOS period is critical to review.")
+    summary = (f"Historical Sharpe {sh:.2f}, CAGR {cagr*100:.1f}%, maximum drawdown "
+               f"{dd*100:.1f}% and out-of-sample Sharpe {oos_sh:.2f}. "
+               "The risk label is a heuristic based on the selected time split.")
 
     # Strengths
     strengths = []
     if sh > 1.0:
-        strengths.append(f"Sharpe ratio of {sh:.2f} exceeds the 1.0 threshold typically required for deployment consideration")
+        strengths.append(f"Sharpe ratio of {sh:.2f} exceeds 1.0 over the sample")
     if abs(dd) < 0.15:
         strengths.append(f"Maximum drawdown of {dd*100:.1f}% is well-controlled — drawdown discipline is the first gate for any live strategy")
     if pf > 1.5:
@@ -548,25 +501,24 @@ def _generate_notes(metrics: dict, trade_stats: dict, regime_breakdown: list) ->
     # Weaknesses
     weaknesses = []
     if abs(dd) > 0.20:
-        weaknesses.append(f"Maximum drawdown of {dd*100:.1f}% is above institutional tolerance — position sizing or stop logic needs improvement")
+        weaknesses.append(f"Maximum drawdown of {dd*100:.1f}% exceeds 20% within this sample")
     if deg > 0.45:
         weaknesses.append(f"IS-to-OOS performance degradation of {deg*100:.0f}% suggests overfitting or regime dependency — walk-forward validation required")
     if wr < 0.40:
         weaknesses.append(f"Win rate of {wr*100:.0f}% is low — requires high avg-win/avg-loss ratio to compensate; review distribution skew")
     if sh < 0.5 and sh > 0:
-        weaknesses.append(f"Sharpe of {sh:.2f} is too low for institutional deployment — returns do not justify the risk taken")
+        weaknesses.append(f"Sharpe of {sh:.2f} is below 0.5 in the sample")
     if pf < 1.0 and pf > 0:
         weaknesses.append(f"Profit factor below 1.0 means gross losses exceed gross wins after costs — strategy is unprofitable in aggregate")
     if ovf == 'HIGH':
         weaknesses.append("High overfitting risk: in-sample and out-of-sample Sharpe diverge significantly — parameters may be curve-fitted")
-    # Fill if short
-    if len(weaknesses) < 2:
-        weaknesses.append("Insufficient trade count to draw statistically robust conclusions — extend the backtest period")
+    if trade_stats.get('n_trades', 0) < 30:
+        weaknesses.append("Fewer than 30 trades. Check sensitivity to individual observations.")
 
     # Next tests
     next_tests = [
         "Walk-forward optimisation: re-run with rolling 12-month IS window and 3-month OOS to confirm stability across market regimes",
-        f"Monte Carlo permutation: shuffle trade sequence 1,000× and compare strategy equity to random baseline to confirm edge significance",
+        f"Compare the IID bootstrap with a block bootstrap before drawing conclusions about serial dependence",
         "Regime stress test: isolate performance during 2020 COVID crash, 2022 rate-hike cycle, and 2024 AI momentum phase — check for regime fragility",
     ]
 
@@ -598,9 +550,9 @@ def _clean_trades(trades: list, symbol: str, inst_name: str) -> list:
 
 def _monte_carlo(trades: list, n_sims: int = 1000) -> dict:
     """
-    Monte Carlo trade-sequence permutation.
+    Illustrative IID trade bootstrap. Does not model dependence or regime shifts.
 
-    Shuffles the observed trade return sequence n_sims times to produce
+    Resamples trade returns with replacement to produce
     a distribution of equity curves. Returns percentile bands.
     """
     if len(trades) < 2:
@@ -611,7 +563,7 @@ def _monte_carlo(trades: list, n_sims: int = 1000) -> dict:
     rng  = np.random.default_rng(42)
 
     # matrix: n_sims × n
-    shuffled = np.stack([rng.permutation(rets) for _ in range(n_sims)])
+    shuffled = rng.choice(rets, size=(n_sims, n), replace=True)
     # equity curves: cumulative product
     eq_matrix = np.cumprod(1.0 + shuffled, axis=1)
 

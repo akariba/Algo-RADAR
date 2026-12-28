@@ -305,7 +305,6 @@ def _calc_trigger_text(
 _TF_YF: dict[str, tuple[str, str]] = {
     "5m": ("5d",   "5m"),
     "1h": ("60d",  "1h"),
-    "4h": ("60d",  "1h"),   # yfinance has no 4h; use 1h bars
     "1d": ("6mo",  "1d"),
     "1w": ("2y",   "1wk"),
 }
@@ -546,8 +545,11 @@ def fetch_signals_from_bars(bars, symbol: str, name: str, tf: str = "1d") -> Opt
 
 
 def fetch_signals(symbol: str, name: str, tf: str = "1d") -> Optional[dict]:
-    """Download via yfinance and compute signals (default 1d, supports all TFs)."""
-    period, interval = _TF_YF.get(tf, ("6mo", "1d"))
+    """Download only native yfinance intervals. Four-hour data requires IBKR."""
+    if tf not in _TF_YF:
+        logger.info("[signals] yfinance has no native %s bars for %s", tf, symbol)
+        return None
+    period, interval = _TF_YF[tf]
     try:
         tk   = yf.Ticker(symbol)
         hist = tk.history(period=period, interval=interval, auto_adjust=True)

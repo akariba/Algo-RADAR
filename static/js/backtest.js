@@ -306,7 +306,7 @@ function _renderTradesPanel(trades, dist, regimeBreakdown) {
 }
 
 function _renderDistChart(trades) {
-  const returns = trades.map(t => t.return_pct * 100);
+  const returns = trades.map(t => t.return_pct);
   if (!returns.length) return;
 
   const palette = _palette();
@@ -349,9 +349,9 @@ function _renderDistStats(dist) {
   const cells = [
     { k: 'Trades',         v: dist.n_trades ?? '—' },
     { k: 'Win Rate',       v: fmt(dist.win_rate * 100, 1, '%') },
-    { k: 'Avg Win',        v: fmt(dist.avg_win * 100, 2, '%') },
-    { k: 'Avg Loss',       v: fmt(dist.avg_loss * 100, 2, '%') },
-    { k: 'Median Trade',   v: fmt(dist.median_trade * 100, 2, '%') },
+    { k: 'Avg Win',        v: fmt(dist.avg_win, 2, '%') },
+    { k: 'Avg Loss',       v: fmt(dist.avg_loss, 2, '%') },
+    { k: 'Median Trade',   v: fmt(dist.median_trade, 2, '%') },
     { k: 'Profit Factor',  v: fmt(dist.profit_factor, 2) },
     { k: 'Avg Hold',       v: fmt(dist.avg_holding_days, 1, ' d') },
   ];
@@ -372,9 +372,9 @@ function _renderTradeLog(trades) {
   }
 
   tbody.innerHTML = trades.map(t => {
-    const ret    = (t.return_pct * 100).toFixed(2);
+    const ret    = (t.return_pct).toFixed(2);
     const cls    = t.return_pct > 0 ? 'pos' : t.return_pct < 0 ? 'neg' : '';
-    const side   = t.side === 1 ? '<span class="side-long">LONG</span>' : '<span class="side-short">SHORT</span>';
+    const side   = (t.side === 'LONG' || t.side === 1) ? '<span class="side-long">LONG</span>' : '<span class="side-short">SHORT</span>';
     return `<tr>
       <td>${t.date ? t.date.slice(0, 10) : '—'}</td>
       <td>${side}</td>
@@ -394,7 +394,7 @@ function _renderRegimeChart(breakdown) {
 
   const sorted  = [...breakdown].sort((a, b) => b.pnl - a.pnl);
   const regimes = sorted.map(r => r.regime);
-  const pnls    = sorted.map(r => +(r.pnl * 100).toFixed(2));
+  const pnls    = sorted.map(r => +(r.pnl).toFixed(2));
   const counts  = sorted.map(r => r.trade_count);
 
   const colors = pnls.map(p => p >= 0 ? palette.pos : palette.danger);
@@ -402,7 +402,7 @@ function _renderRegimeChart(breakdown) {
   const traces = [
     {
       x: pnls, y: regimes,
-      name: 'Total PnL',
+      name: 'Sum of trade returns',
       type: 'bar', orientation: 'h',
       text: counts.map(c => `${c} trades`),
       textposition: 'outside',
@@ -446,15 +446,15 @@ function _renderMetrics(m) {
   const riskColor = risk === 'HIGH' ? '#e05252' : risk === 'MEDIUM' ? '#d4a03a' : '#00bfa0';
 
   const dsrVal = m.deflated_sharpe != null
-    ? `<span title="Deflated Sharpe Ratio — probability of genuine skill after multiple-testing correction (Bailey &amp; Lopez de Prado 2014)">${(+m.deflated_sharpe * 100).toFixed(1)}%</span>`
-    : '—';
+    ? `<span title="Deflated Sharpe Ratio — selection-adjusted statistic (Bailey &amp; Lopez de Prado 2014)">${(+m.deflated_sharpe * 100).toFixed(1)}%</span>`
+    : '<span title="Requires the number and dispersion of independent strategy trials">No trial history</span>';
 
   const perfCells = [
     { k: 'Total Return',      v: fmtPct(m.total_return) },
     { k: 'CAGR',              v: fmtPct(m.cagr) },
     { k: 'Sharpe',            v: fmt(m.sharpe, 2) },
     { k: 'Sortino',           v: fmt(m.sortino, 2) },
-    { k: 'DSR (skill prob.)', v: dsrVal },
+    { k: 'Deflated Sharpe', v: dsrVal },
     { k: 'Ann. Vol',          v: fmtPct(m.annualized_vol) },
   ];
 
@@ -541,11 +541,11 @@ function _renderMonteCarlo(mc, trades) {
       name: '95th pct',
       type: 'scatter', mode: 'lines',
       line: { color: 'rgba(0,191,160,0.3)', width: 0 },
-      fill: 'tonexty', fillcolor: 'rgba(0,191,160,0.08)',
       showlegend: false,
     },
     {
       x: xs, y: mc.p5,
+      fill: 'tonexty', fillcolor: 'rgba(0,191,160,0.08)',
       name: '5th pct',
       type: 'scatter', mode: 'lines',
       line: { color: 'rgba(0,191,160,0.3)', width: 0 },

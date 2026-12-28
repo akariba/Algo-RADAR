@@ -1,0 +1,2508 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Sybil • Data Atlas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #12283a;
+      background: #f2f4f3;
+      font:
+        15px/1.49 system-ui,
+        sans-serif;
+    }
+    main,
+    header > div {
+      max-width: 1390px;
+      padding: 0 4.4%;
+      margin: auto;
+    }
+    header {
+      background: #0b2232;
+      color: white;
+      padding: 25px 0 34px;
+      border-top: 4px solid #68e4be;
+    }
+    header b {
+      font-size: 23px;
+      letter-spacing: -0.8px;
+    }
+    header b:before {
+      content: "◈  ";
+      color: #70edcd;
+    }
+    header aside {
+      float: right;
+      color: #a6c1cb;
+      font: 12px monospace;
+      margin-top: 8px;
+    }
+    h1 {
+      font-size: clamp(35px, 5vw, 63px);
+      letter-spacing: -0.05em;
+      line-height: 1.04;
+      margin: 27px 0 12px;
+    }
+    header p {
+      max-width: 780px;
+      color: #c5dbe2;
+      font-size: 17px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 25px;
+      letter-spacing: -0.6px;
+      line-height: 1.15;
+    }
+    h3 {
+      margin: 13px 0 4px;
+      line-height: 1.15;
+      font-size: 21px;
+      letter-spacing: -0.5px;
+    }
+    p {
+      margin: 4px 0 13px;
+    }
+    a {
+      color: #006457;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    details {
+      border-bottom: 1px solid #cbd6d6;
+      padding: 17px 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 680;
+      font-size: 16px;
+    }
+    details p,
+    li {
+      max-width: 90ch;
+      margin: 12px 0;
+    }
+    #list,
+    .tri {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+    .tri {
+      margin: 24px 0 7px;
+    }
+    .tri > div {
+      padding: 0 17px;
+      border-left: 3px solid #188774;
+    }
+    .tri b {
+      display: block;
+      color: #12695d;
+      margin: 0 0 5px;
+    }
+    article {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: white;
+      border: 1px solid #d6dfde;
+      border-radius: 13px;
+      padding: 21px;
+      overflow-wrap: anywhere;
+      box-shadow: 0 3px 4px #0e273103;
+    }
+    article:has(input:checked) {
+      outline: 2px solid #00a390;
+    }
+    .top {
+      color: #02725e;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      font: 600 12px/1.5 monospace;
+    }
+    .top span {
+      color: #677b82;
+      font-weight: 400;
+    }
+    article p {
+      color: #4b606d;
+    }
+    dt {
+      font-weight: bold;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #3e6268;
+    }
+    dd {
+      margin: 3px 0 12px;
+    }
+    dl {
+      margin: 0 0 5px;
+    }
+    footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 13px;
+      border-top: 1px solid #dae4e7;
+      font-size: 14px;
+    }
+    label,
+    button {
+      cursor: pointer;
+    }
+    .warn {
+      color: #995010;
+    }
+    input,
+    button,
+    select {
+      padding: 10px 12px;
+      background: white;
+      border: 1px solid #c0cfd2;
+      color: #123445;
+      border-radius: 7px;
+      font: inherit;
+      max-width: 100%;
+      accent-color: #008871;
+    }
+    #bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 17px 0;
+      align-items: center;
+    }
+    #q {
+      flex: 1;
+      min-width: 215px;
+    }
+    button.primary {
+      color: white;
+      background: #075e54;
+      border-color: #075e54;
+    }
+    button:disabled {
+      opacity: 0.52;
+    }
+    article[hidden] {
+      display: none;
+    }
+    #info {
+      margin: 14px 0;
+      font: 14px monospace;
+      color: #415c69;
+    }
+    small {
+      display: block;
+      margin: 23px 0 36px;
+      color: #60737d;
+    }
+    body {
+      font-variant-numeric: tabular-nums;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    td,
+    th {
+      padding: 10px 7px;
+      border-top: 1px solid #d4dfdc;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      color: #246156;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    td:first-child {
+      min-width: 165px;
+      font-weight: 650;
+    }
+    td:nth-child(2) {
+      min-width: 210px;
+    }
+    @media (max-width: 980px) {
+      #list,
+      .tri {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 680px) {
+      #list,
+      .tri {
+        grid-template-columns: auto;
+      }
+      #bar > * {
+        font-size: 14px;
+      }
+      #q {
+        flex-basis: 100%;
+      }
+      header aside {
+        font-size: 10px;
+      }
+      #group {
+        width: 100%;
+      }
+      .tri > div {
+        margin-bottom: 6px;
+      }
+      header p {
+        font-size: 15px;
+      }
+    }
+    @media print {
+      body {
+        font-size: 10pt;
+      }
+      #list {
+        grid-template-columns: 1fr 1fr;
+      }
+      .tri {
+        grid-template-columns: auto;
+      }
+      header {
+        background: white;
+        color: black;
+      }
+      header p,
+      header aside {
+        color: #222;
+      }
+      #bar,
+      footer label {
+        display: none;
+      }
+      article {
+        break-inside: avoid;
+      }
+      a:after {
+        content: attr(href);
+        font: 8pt monospace;
+        display: block;
+      }
+      footer {
+        display: block;
+      }
+      details {
+        break-inside: avoid;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <aside>RESEARCH / 28 DEC 2026</aside>
+      <b>Sybil</b>
+      <h1>Market data atlas</h1>
+      <p>
+        68 candidate datasets and services. Find a source for each research
+        question, see where comparisons can fail and check the original terms
+        before connecting a feed.
+      </p>
+    </div>
+  </header>
+  <main>
+    <div class="tri">
+      <div>
+        <b>01　Price integrity</b>Start with US stock and ETF minute bars.
+        Compare Massive raw data with an entitled Alpaca SIP sample. Keep the
+        primary series intact.
+      </div>
+      <div>
+        <b>02　News integrity</b>Separate issuer news, social activity, investor
+        positioning and option prices. Use a reviewed publisher list. Exclude
+        blogs and unknown provenance.
+      </div>
+      <div>
+        <b>03　Research integrity</b>Reconstruct what was known at the time.
+        Archive the received version, timestamps and rights. Record missing
+        observations instead of filling them silently.
+      </div>
+    </div>
+    <details open>
+      <summary>Coverage plan for the 26 symbols in the public radar</summary>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Symbols</th>
+              <th>Proposed sources</th>
+              <th>What must match</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                SPY, QQQ, DIA, IWM, GLD, SLV, TLT, XLE, XLF, XLK, XLV, SMH,
+                AAPL, NVDA, TSLA, MSFT, XOM
+              </td>
+              <td>
+                Massive and Alpaca SIP. Add Databento if trade-level replay
+                matters.
+              </td>
+              <td>
+                Same listing, session, venue scope, condition filters and
+                minute. GLD is a fund. Gold futures require their own contracts.
+                Preserve raw prices and calculate adjusted returns separately.
+              </td>
+            </tr>
+            <tr>
+              <td>GC=F, SI=F, CL=F</td>
+              <td>Databento CME Globex and CME DataMine</td>
+              <td>
+                Resolve to the listed month, multiplier and exchange. Separate
+                settlement and last trade. Publish roll dates and adjustment
+                rules.
+              </td>
+            </tr>
+            <tr>
+              <td>BZ=F</td>
+              <td>
+                Verify the underlying contract with the existing supplier.
+                Compare exchange specifications before licensing Brent data.
+              </td>
+              <td>
+                A Brent-linked ticker might track a different contract from ICE
+                Brent. Never replace one with another based on name alone.
+              </td>
+            </tr>
+            <tr>
+              <td>BTC-USD, ETH-USD</td>
+              <td>Coinbase and Kraken spot data</td>
+              <td>
+                Compare venue spreads and age at the same UTC instant. A
+                perpetual contract or stablecoin pair is a different product.
+              </td>
+            </tr>
+            <tr>
+              <td>EURUSD=X</td>
+              <td>OANDA quotes, with NBP as a separate reference</td>
+              <td>
+                Bid, ask or mid, direction, time and trading calendar. A daily
+                official cross rate cannot replace an intraday quote.
+              </td>
+            </tr>
+            <tr>
+              <td>DX-Y.NYB, ^VIX</td>
+              <td>Validate DXY with ICE and VIX with Cboe.</td>
+              <td>
+                Resolve cash index identifiers and publication entitlements.
+                Futures, option settlements and ETFs cannot stand in for the
+                cash index.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details>
+      <summary>How to evaluate the feeds over 30 trading sessions</summary>
+      <ol>
+        <li>
+          Freeze the instrument master and a dated sample. Include market opens
+          and closes, corporate actions, half days, holidays, late corrections
+          and futures rolls. Preserve the vendor’s raw payload only where
+          authorised.
+        </li>
+        <li>
+          Log coverage, median and 95th percentile arrival lag, revisions,
+          missing minutes, duplicates and per-symbol price differences. For
+          matched liquid US equity minute closes, flag gaps above 1 bp.
+          Quarantine only if the gap exceeds both 5 bp and $0.02. These are
+          proposed limits. Two vendors can share an upstream tape. Agreement
+          checks processing, not independent truth. Calibrate per feed and
+          asset. No automatic switch or blending.
+        </li>
+        <li>
+          Compare a manually reviewed, balanced set of 200 licensed non-blog
+          stories. Track relevance, lead company, per-company direction, neutral
+          cases, conflicting sources, language and event location. Deduplicate
+          wire copies before counting corroboration. Report errors per sector
+          and test on a later period.
+        </li>
+        <li>
+          Test the incremental effect of sentiment against prices alone and
+          randomized headlines with matched time and instrument. Measure false
+          alerts, drawdown and tail loss after costs. Withhold performance
+          claims until evidence survives a held-out test.
+        </li>
+      </ol>
+    </details>
+    <details>
+      <summary>Access, licensing and release boundaries</summary>
+      <p>
+        Every entry is a candidate. No commercial access or subscription has
+        been activated. Obtain written terms for non-display calculations, raw
+        data retention, replay, public charts, exports, AI use and derived
+        signals, including venue fees, user classification and country
+        restrictions. Do not mix IBKR personal data with shared research.
+      </p>
+      <p>
+        <a href="https://www.interactivebrokers.com/docs/market-data/faq"
+          >IBKR limits ↗</a
+        >
+        ·
+        <a
+          href="https://massive.com/knowledge-base/article/how-can-i-redistribute-massives-market-data"
+          >Massive distribution rules ↗</a
+        >
+        ·
+        <a href="https://gdeltproject.org/about.html">GDELT attribution ↗</a> ·
+        <a
+          href="https://github.com/akariba/Algo-RADAR/blob/44bc1babb06b936b37ad3725a176f10e25dee865/data/universe.json"
+          >Public instrument list ↗</a
+        >
+      </p>
+      <p>
+        Public product documentation establishes capabilities. Coverage gaps,
+        suitability and adoption thresholds are engineering judgments. Broad
+        text feeds may include blogs. Only use identifiable, reviewed items or a
+        separately verified source-filtered subset. Hold opaque composite scores
+        out of analysis.
+      </p>
+    </details>
+    <h2>Source directory</h2>
+    <div id="bar">
+      <input
+        id="q"
+        type="search"
+        aria-label="Search data sources"
+        placeholder="Search a provider, signal or asset…"
+      /><select id="group" aria-label="Filter by coverage">
+        <option>All sources</option>
+        <option>First review</option>
+        <option>Markets</option>
+        <option>News &amp; expectations</option>
+        <option>Macro &amp; holdings</option>
+        <option>Specialist feeds</option></select
+      ><button class="primary" id="compare" disabled>Compare (0)</button
+      ><button id="reset">Reset</button>
+    </div>
+    <div id="info" role="status"></div>
+    <section id="list">
+      <article data-group="Markets" data-core="1">
+        <div class="top">Equities<span>massive.com</span></div>
+        <h3>Massive Stock Aggregates</h3>
+        <p>
+          Historical stock price and volume bars at custom intervals in Eastern
+          Time.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Build intraday charts and reconcile split events with daily returns.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            A chart needs reproducible US stock bars with explicit split
+            handling.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Bars can be absent without qualifying trades. Split adjustments
+            alone do not account for dividends.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://massive.com/docs/rest/stocks/aggregates/custom-bars"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="1">
+        <div class="top">Equities<span>docs.alpaca.markets</span></div>
+        <h3>Alpaca Stock Data</h3>
+        <p>US equity streams covering IEX, SIP and delayed SIP.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Power a watchlist with feed and delay displayed alongside each
+            quote.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            A streaming US watchlist needs a clearly identified feed and delay.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            IEX covers a single venue. Comparing its volume directly with
+            consolidated SIP volume creates false spikes.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://docs.alpaca.markets/us/docs/real-time-stock-pricing-data"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="1">
+        <div class="top">Tick data<span>databento.com</span></div>
+        <h3>Databento</h3>
+        <p>
+          Venue datasets for equities, futures, options and indices including
+          CME Globex and OPRA.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Replay a news event against tick history and inspect intraday
+            liquidity.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Bar data cannot resolve the sequence of quotes, trades and market
+            events.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Check dataset depth, event versus receive timestamps, instrument
+            mappings and venue rights separately.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://databento.com/docs/datasets"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="1">
+        <div class="top">News<span>massive.com</span></div>
+        <h3>Massive Stock News</h3>
+        <p>
+          Ticker-linked stories with publisher, article link, sentiment and
+          reasoning.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Explain a stock’s news score with a link to the original article.
+          </dd>
+          <dt>When to add</dt>
+          <dd>Users need to inspect the evidence behind an equity alert.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Check for missing ticker insights and confirm rights to show article
+            summaries.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://massive.com/docs/rest/stocks/news"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="1">
+        <div class="top">News<span>ravenpack.com</span></div>
+        <h3>RavenPack News Analytics</h3>
+        <p>
+          News and social coverage with sentiment, relevance, novelty and topic
+          scores.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Rank material new developments above repeated coverage.</dd>
+          <dt>When to add</dt>
+          <dd>
+            Simple headline matching misses reworded stories that distort event
+            counts.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Validate novelty windows, changes to scoring models and rights to
+            display derived scores.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.ravenpack.com/products/edge/data/news-analytics"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="1">
+        <div class="top">Identifiers<span>openfigi.com</span></div>
+        <h3>OpenFIGI API</h3>
+        <p>Cross-market mapping between security identifiers and FIGIs.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Resolve a symbol to instrument, venue and share class before joining
+            prices or news.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            An issuer trades on more than one venue or has multiple share
+            classes.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            One ticker can match several listings. Require currency and exchange
+            filters and quarantine ambiguous results.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.openfigi.com/api/overview"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="1">
+        <div class="top">Fundamentals<span>sec.gov</span></div>
+        <h3>SEC EDGAR APIs</h3>
+        <p>Issuer filings and standardised XBRL company facts.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Trace earnings and balance-sheet metrics to a dated filing.</dd>
+          <dt>When to add</dt>
+          <dd>An analyst needs evidence behind a reported ratio.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Aggregated facts omit custom tags. Reconcile fiscal periods, units
+            and amended filings.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="1">
+        <div class="top">Macro<span>fred.stlouisfed.org</span></div>
+        <h3>FRED / ALFRED</h3>
+        <p>Economic time series and past releases where archived.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Rebuild a macro signal using data known on a historical date.</dd>
+          <dt>When to add</dt>
+          <dd>Backtests use inflation, payrolls or GDP that later changed.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Real-time dates lack intraday precision. Verify actual release time
+            and rights per series.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://fred.stlouisfed.org/docs/api/fred/realtime_period.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="1">
+        <div class="top">Positioning<span>cftc.gov</span></div>
+        <h3>CFTC Commitments of Traders</h3>
+        <p>
+          Trader positioning in futures and options. CFTC announced a
+          twice-weekly schedule from 16 December 2026.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Track positioning extremes versus the contract’s own history.</dd>
+          <dt>When to add</dt>
+          <dd>
+            Commodity or financial futures research needs crowding context.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Use each actual release time and vintage, including holiday changes.
+            Keep futures-only and combined reports distinct.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.cftc.gov/PressRoom/PressReleases/9336-26"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="1">
+        <div class="top">Mapped events<span>data.gdeltproject.org</span></div>
+        <h3>GDELT Event Database</h3>
+        <p>
+          Media-derived events with actors, action codes, locations and
+          mentions.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Cluster reports of geopolitical events and trace their spread across
+            news outlets.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            The map needs broad geopolitical discovery beyond financial
+            headlines.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Distinguish event coordinates from actor locations. Repeated reports
+            may share one origin.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://data.gdeltproject.org/documentation/GDELT-Event_Codebook-V2.0.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="1">
+        <div class="top">Mapped events<span>eonet.gsfc.nasa.gov</span></div>
+        <h3>NASA EONET</h3>
+        <p>
+          Natural events with dated point or polygon geometries and source
+          references.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Overlay changing hazard footprints on ports, suppliers and operating
+            sites.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Users need to follow the changing footprint of a storm or wildfire.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Midnight UTC may indicate missing time detail. Coverage is
+            unsuitable for exact intraday timing.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://eonet.gsfc.nasa.gov/docs/v3"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="1">
+        <div class="top">Social<span>firestream.stocktwits.com</span></div>
+        <h3>Stocktwits Firestream</h3>
+        <p>
+          Symbol-level sentiment charts, message streams and ticker reference
+          data.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Compare investor discussion and sentiment with professional news on
+            each ticker.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            The desk needs to separate retail attention from newsroom coverage.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Thin message counts and coordinated activity can skew readings.
+            Verify display rights.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://firestream.stocktwits.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Specialist feeds" data-core="1">
+        <div class="top">Indices<span>cboe.com</span></div>
+        <h3>Cboe Global Indices Feed</h3>
+        <p>Streaming index values, including VIX and SPX.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Confirm a VIX level against the index provider.</dd>
+          <dt>When to add</dt>
+          <dd>A research alert uses the official volatility index.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Do not substitute a volatility future, option settlement or ETF.
+            Clarify external display rights.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.cboe.com/data/global-indices-feed"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Specialist feeds" data-core="1">
+        <div class="top">Indices<span>ice.com</span></div>
+        <h3>ICE US Dollar Index</h3>
+        <p>Official ICE currency index family including DXY.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Separate the dollar index from a futures contract and a single FX
+            pair.
+          </dd>
+          <dt>When to add</dt>
+          <dd>The dollar basket becomes a risk factor.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Verify source code, index timestamps, spot versus futures and
+            entitlement.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.ice.com/fixed-income-data-services/index-solutions/currency-indices"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Specialist feeds" data-core="1">
+        <div class="top">Futures<span>ice.com</span></div>
+        <h3>ICE Brent Crude Futures</h3>
+        <p>Contract specification and trading rules for ICE Brent.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Resolve the Brent month, benchmark and settlement convention before
+            calculating a return.
+          </dd>
+          <dt>When to add</dt>
+          <dd>An oil scenario includes Brent or a WTI–Brent spread.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Product specifications alone do not supply bars. Verify exchange and
+            roll rule for each vendor ticker.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.ice.com/products/219/Brent-Crude-Futures"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="1">
+        <div class="top">Crypto<span>docs.cdp.coinbase.com</span></div>
+        <h3>Coinbase Exchange WebSocket</h3>
+        <p>Venue-specific product trades, order book snapshots and updates.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Reconstruct a crypto book and measure liquidity around events.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            A continuous digital asset market needs venue-level depth and trade
+            replay.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Rebuild state after feed interruptions and treat liquidity as
+            venue-specific. Set an explicit daily cutoff.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://docs.cdp.coinbase.com/exchange/websocket-feed/channels"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="1">
+        <div class="top">FX<span>developer.oanda.com</span></div>
+        <h3>OANDA v20 Pricing</h3>
+        <p>
+          Account-specific foreign exchange bid and ask prices and streaming
+          updates.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Test currency translation and spread-sensitive returns using
+            consistent quote sides.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Portfolio reporting requires intraday FX bid and ask observations.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            The stream samples up to four prices per second per instrument and
+            can miss intervening prices.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://developer.oanda.com/rest-live-v20/pricing-ep/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">Broker data<span>interactivebrokers.com</span></div>
+        <h3>Interactive Brokers API</h3>
+        <p>Account-specific subscribed market data via the IBKR API.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Keep account checks separate from the shared research database.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            An account holder needs a private quote comparison within the
+            applicable IBKR terms.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            IBKR restricts third-party display, derived works and shared
+            storage. Do not populate a shared app from this account feed.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.interactivebrokers.com/docs/market-data/faq"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">Equities<span>indexes.morningstar.com</span></div>
+        <h3>CRSP US Stock Databases</h3>
+        <p>
+          Daily and monthly US data, corporate actions and permanent identifiers
+          for active and inactive securities.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Build historical equity universes including names that later left
+            the market.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            A strategy backtest needs dated universes with inactive securities.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Verify delisting treatment and corporate action timing. Avoid
+            joining historical records by current symbol.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://indexes.morningstar.com/research-data-products/crsp-us-stock-databases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">Order books<span>nasdaq.com</span></div>
+        <h3>Nasdaq TotalView</h3>
+        <p>
+          Displayed Nasdaq book depth and auction imbalance information across
+          US listings traded on Nasdaq.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Measure auction pressure, depth and potential slippage on Nasdaq.
+          </dd>
+          <dt>When to add</dt>
+          <dd>An opening or closing auction study needs a full Nasdaq book.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Venue depth excludes competing venues and undisplayed liquidity. An
+            imbalance can change before the auction.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.nasdaq.com/products/data/equities/nasdaq-totalview"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">Options<span>datashop.cboe.com</span></div>
+        <h3>Cboe DataShop Option Quotes</h3>
+        <p>
+          US listed options interval snapshots with national best bids, offers,
+          quote size, volume and price bars.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Estimate option spreads and assemble synchronized inputs for
+            volatility surfaces.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Options research needs synchronized bid and ask data instead of last
+            trades.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Interval snapshots can miss intraminute moves. Confirm underlying
+            quote timing and optional analytics coverage.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://datashop.cboe.com/option-quote-intervals"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">Futures<span>cmegroup.com</span></div>
+        <h3>CME DataMine</h3>
+        <p>
+          Exchange history for CME Group futures, options and settlement data.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Rebuild expiry-specific curves and compare alternative rolling
+            rules.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Commodity or rates research needs individual contracts and official
+            settlements.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Settlement and last trade can differ. Retain contract month,
+            multiplier, expiry and roll adjustments.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.cmegroup.com/datamine.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">ETFs<span>etfbook.com</span></div>
+        <h3>ETFbook Data API</h3>
+        <p>
+          Global exchange-traded product reference data, net flows, assets,
+          listing spreads and venue volumes.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Compare primary flows with secondary trading activity and liquidity.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            ETF monitoring needs daily fund flows or listing-specific liquidity.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Flows and trading volume measure different activity. Avoid summing
+            share classes and duplicate listings.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://etfbook.com/delivery-methods/data-api"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">Indices<span>spglobal.com</span></div>
+        <h3>S&amp;P Dow Jones Indices</h3>
+        <p>
+          Index data, constituent records and corporate action packages by index
+          family.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Reconstruct a benchmark and measure portfolio deviations on each
+            historical date.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Attribution requires official index membership and changes at each
+            rebalance.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Confirm access to dated weights and the selected price or
+            total-return variant. Check display and replication rights.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.spglobal.com/spdji/en/about-us/data-index-licensing/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">European equities<span>euronext.com</span></div>
+        <h3>Euronext NextHistory</h3>
+        <p>
+          European market history covering end-of-day summaries, trades, top
+          quotes and order book events.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Compare European cash markets using exchange calendars, dividends
+            and adjustment factors.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            A European event study needs venue-specific timestamps or corporate
+            actions.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Separate central order book trades from reported off-market
+            activity. Check venue and history by product.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.euronext.com/en/products-services/nexthistory"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">European equities<span>gpw.pl</span></div>
+        <h3>Warsaw Stock Exchange GPW</h3>
+        <p>
+          Warsaw main market, NewConnect, Catalyst and related real-time or
+          delayed offerings.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Connect local equity and bond research to Warsaw trading sessions.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Polish client coverage requires authorized Warsaw-market data.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            GPW specifies different display and non-display uses. Delayed
+            redistribution also requires an agreement.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.gpw.pl/market-data"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">Asian equities<span>jpx.co.jp</span></div>
+        <h3>JPX J-Quants Pro</h3>
+        <p>
+          Japanese market history including issue-level activity and daily
+          margin balances.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Relate a stock move to trading activity and changes in outstanding
+            margin positions.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Japanese stock research needs issue-level volume and margin data.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Check publication lag and issue coverage. Map Japanese trading dates
+            to the information available at decision time.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.jpx.co.jp/english/markets/other-data-services/j-quants-pro/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">Asian equities<span>nseindia.in</span></div>
+        <h3>NSE India Market Data</h3>
+        <p>
+          Indian cash, derivatives and debt feeds with multiple levels of book
+          depth.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Compare top-of-book and deeper liquidity in Indian equities and
+            derivatives.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            An Indian universe needs exchange-level intraday spreads or depth.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Different feed tiers show different depth. Check segment rights and
+            direct or authorized vendor connectivity.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.nseindia.in/static/market-data/real-time-data-subscription"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">Rates<span>home.treasury.gov</span></div>
+        <h3>US Treasury XML Feeds</h3>
+        <p>US Treasury daily nominal and real par yield curves by tenor.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Measure yield changes in basis points and construct parallel and
+            slope stress scenarios.
+          </dd>
+          <dt>When to add</dt>
+          <dd>A portfolio needs observable daily USD curve shocks.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Par yields cannot be used directly as zero-coupon discount rates.
+            Check missing tenors and publication date.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://home.treasury.gov/treasury-daily-interest-rate-xml-feed"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">Rates<span>newyorkfed.org</span></div>
+        <h3>New York Fed SOFR</h3>
+        <p>
+          Daily secured overnight USD financing benchmark based on Treasury repo
+          transactions.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Build a dated overnight funding benchmark for carry comparisons.
+          </dd>
+          <dt>When to add</dt>
+          <dd>A USD return series needs a dated overnight benchmark.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Separate observation and publication timestamps. Borrowing and
+            margin costs can differ materially from SOFR.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.newyorkfed.org/markets/reference-rates/sofr"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">Fixed income<span>ice.com</span></div>
+        <h3>ICE Pricing and Analytics</h3>
+        <p>
+          End-of-day and continuous evaluated fixed-income prices and liquidity
+          indicators.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Monitor thinly traded bond marks alongside observable transactions.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Bond positions lack recent prints and need independent evaluated
+            marks.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            An evaluated price may differ from a tradable quote. Retain
+            evaluation time, price basis and liquidity flags.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.ice.com/market-data/pricing-and-analytics"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">Tick data<span>lseg.com</span></div>
+        <h3>LSEG Tick History Query</h3>
+        <p>
+          Cloud queries over historical multi-asset tick data from LSEG feeds.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Align international quotes and trades around major cross-market
+            events.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Cross-asset studies need granular historical coverage across
+            regions.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            History varies by instrument and field. Verify local sessions,
+            timestamp conventions and data permissions.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.lseg.com/en/data-analytics/market-data/data-feeds/tick-history/tick-history-query"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Markets" data-core="0">
+        <div class="top">
+          Institutional feeds<span>professional.bloomberg.com</span>
+        </div>
+        <h3>Bloomberg B-PIPE</h3>
+        <p>
+          Normalized real-time multi-asset feed with enterprise delivery
+          options.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Align price sources and identifiers across institutional research
+            desks.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Multiple desks need a common real-time feed under enterprise
+            controls.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Verify exchange access, field definitions and downstream use rights
+            for every display or application.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://professional.bloomberg.com/products/data/enterprise-catalog/real-time-data-feed/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="0">
+        <div class="top">News<span>docs.benzinga.com</span></div>
+        <h3>Benzinga News API</h3>
+        <p>
+          Structured news filtered by ticker, channel, date and update time.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Capture changed headlines alongside the versions first shown to
+            researchers.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Corrections or high-volume news days are breaking the replay
+            timeline.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            A page-size times page-number limit of 10,000 can truncate
+            backfills. Check removals separately.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://docs.benzinga.com/api-reference/news-api/get-news-items"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="0">
+        <div class="top">News<span>alphavantage.co</span></div>
+        <h3>Alpha Vantage News &amp; Sentiment</h3>
+        <p>Stock, currency and crypto news with topic and time filters.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Surface articles connecting an asset to a policy change or another
+            market.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            The watchlist spans asset classes and needs a common news search.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Multiple tickers in one query require joint mentions. Query
+            separately for watchlist coverage.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.alphavantage.co/documentation/#news-sentiment"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="0">
+        <div class="top">News<span>developers.lseg.com</span></div>
+        <h3>LSEG News Analytics</h3>
+        <p>
+          Reuters-powered news with company sentiment, relevance and novelty
+          metadata.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Compare issuer-specific tone with the original market-moving news
+            sequence.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Researchers need structured company news with a consistent editorial
+            source.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Check separate entitlements for story text, analytics and historical
+            storage.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://developers.lseg.com/en/product/news/news_analytics"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="0">
+        <div class="top">Sentiment<span>frbsf.org</span></div>
+        <h3>San Francisco Fed Daily News Sentiment Index</h3>
+        <p>
+          Smoothed daily US economic news sentiment from newspapers, updated
+          weekly.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Compare company-level sentiment with the broader US economic news
+            cycle.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Researchers need an independent macro benchmark for their headline
+            model.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Use the weekly release date for backtests. A daily observation may
+            appear days later.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.frbsf.org/research-and-insights/data-and-indicators/daily-news-sentiment-index/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="0">
+        <div class="top">Social<span>docs.x.com</span></div>
+        <h3>X Recent Post Search</h3>
+        <p>
+          Recent public posts matching search terms with time and pagination
+          controls.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Review new narratives around cashtags and issuer names before
+            scoring them.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            A fast-moving story is appearing on social channels ahead of
+            established coverage.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Search hits require entity matching and spam checks. Verify archive
+            and deletion requirements.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://docs.x.com/x-api/posts/search-posts-recent"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="0">
+        <div class="top">Social<span>academy.santiment.net</span></div>
+        <h3>Santiment Weighted Sentiment</h3>
+        <p>Crypto sentiment balance adjusted for unique social volume.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Flag unusual crowd reaction relative to each token’s normal
+            discussion levels.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Large tokens dominate raw mention counts and obscure smaller assets.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Check the lookback and source mix before comparing scores with
+            equity sentiment.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://academy.santiment.net/metrics/sentiment-metrics/weighted-sentiment-metrics/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="0">
+        <div class="top">
+          Estimates<span>site.financialmodelingprep.com</span>
+        </div>
+        <h3>FMP Financial Estimates</h3>
+        <p>
+          Analyst projections for company revenue, earnings per share and other
+          financial metrics.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Show projected revenue and earnings next to reported results.</dd>
+          <dt>When to add</dt>
+          <dd>Earnings pages need an initial company forecast comparison.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Confirm dated forecast snapshots exist before using past consensus
+            in a backtest.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://site.financialmodelingprep.com/developer/docs/stable/financial-estimates"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="0">
+        <div class="top">Estimates<span>intrinio.com</span></div>
+        <h3>Intrinio EPS Estimates</h3>
+        <p>
+          Consensus earnings per share, historical actuals and surprise
+          tracking.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Build an earnings surprise history for each covered stock.</dd>
+          <dt>When to add</dt>
+          <dd>
+            Analysts need comparable earnings surprises across several reporting
+            cycles.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Check historical access separately and align split adjustments and
+            earnings definitions.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://intrinio.com/products/eps-estimates"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="0">
+        <div class="top">Estimates<span>lseg.com</span></div>
+        <h3>LSEG I/B/E/S Broker Estimates</h3>
+        <p>
+          Broker forecasts, recommendations, contributor details, footnotes and
+          reporting calendars.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Investigate which forecast changes explain a shift in consensus.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Aggregate revisions conceal disagreement among contributing
+            analysts.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Check contributor-level rights, forecast timestamps and
+            comparability of fiscal periods.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.lseg.com/en/data-catalogue/company-data/ibes-estimates/broker-estimates"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="0">
+        <div class="top">Estimates<span>spglobal.com</span></div>
+        <h3>S&amp;P Global Visible Alpha</h3>
+        <p>
+          Consensus forecasts for industry-specific operating metrics and
+          financial line items.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Break down a forecast change into drivers such as volume, price or
+            margin.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Revenue and earnings alone cannot explain a sector investment
+            thesis.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Confirm issuer coverage and reconcile metric definitions across
+            companies and periods.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.spglobal.com/market-intelligence/en/solutions/visible-alpha"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="0">
+        <div class="top">Mapped events<span>acleddata.com</span></div>
+        <h3>ACLED Events</h3>
+        <p>
+          Geocoded conflict and protest records with event types and location
+          precision codes.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Flag unrest near operating sites and show uncertainty around each
+            location.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Security analysts need documented local conflict events near assets
+            or trade routes.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Lower-precision coordinates can misclassify site exposure. Verify
+            permitted commercial use.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://acleddata.com/api-documentation/acled-endpoint"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="News &amp; expectations" data-core="0">
+        <div class="top">Mapped events<span>earthquake.usgs.gov</span></div>
+        <h3>USGS Earthquake Catalog</h3>
+        <p>Earthquakes searchable by location, time, depth and magnitude.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Identify facilities near recorded earthquakes for follow-up
+            research.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            The desk needs reproducible seismic event searches around factories
+            and infrastructure.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Magnitudes and locations can change. Epicentral distance alone
+            cannot establish damage.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://earthquake.usgs.gov/fdsnws/event/1/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Rates<span>ecb.europa.eu</span></div>
+        <h3>ECB euro area yield curves</h3>
+        <p>
+          Daily spot, forward and par curves for euro area government bonds.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Model EUR duration, slope changes and maturity-specific shocks.
+          </dd>
+          <dt>When to add</dt>
+          <dd>A EUR portfolio needs more than a parallel rate shock.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Separate AAA from all issuers. Check business dates and distinguish
+            estimates from traded yields.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_area_yield_curves/html/index.en.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">FX<span>api.nbp.pl</span></div>
+        <h3>Narodowy Bank Polski API</h3>
+        <p>Official PLN exchange rate tables and gold prices.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Translate portfolio values into PLN and reconcile daily FX changes.
+          </dd>
+          <dt>When to add</dt>
+          <dd>Polish investors need a consistent PLN reporting basis.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Tables A and B use middle rates. Table C uses bid and ask. Check
+            publication dates.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://api.nbp.pl/en.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Macro<span>ec.europa.eu</span></div>
+        <h3>Eurostat dissemination API</h3>
+        <p>Harmonised European statistical datasets and metadata.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Compare inflation and industrial changes across EU economies.</dd>
+          <dt>When to add</dt>
+          <dd>Comparisons require consistent cross-country definitions.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            The current database lacks prior versions. Save dated extracts and
+            check seasonal adjustments.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-introduction"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Regional<span>bdl.stat.gov.pl</span></div>
+        <h3>Statistics Poland Local Data Bank</h3>
+        <p>
+          Economic, social and environmental data for Polish regions and
+          municipalities.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Overlay local economic indicators on a Polish asset map.</dd>
+          <dt>When to add</dt>
+          <dd>A Polish facility or property portfolio needs local context.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Verify boundary changes, available geography and observation year
+            for each variable.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://bdl.stat.gov.pl/api/v1/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Macro<span>datahelpdesk.worldbank.org</span></div>
+        <h3>World Bank Indicators API</h3>
+        <p>Global country series including World Development Indicators.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Compare country exposure against structural economic indicators.
+          </dd>
+          <dt>When to add</dt>
+          <dd>The map needs comparable long-run context beyond Europe.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Check the database, reference year and country gaps before ranking
+            peers.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Positioning<span>sec.gov</span></div>
+        <h3>SEC Form 13F data sets</h3>
+        <p>Quarterly filings of covered holdings by institutional managers.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Compare disclosed manager positions between reporting periods.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Research requires changes in disclosed institutional ownership.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Use public filing dates and amendments. Holdings alone cannot
+            reconstruct net hedge-fund risk.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Funds<span>sec.gov</span></div>
+        <h3>SEC Form N-PORT data sets</h3>
+        <p>
+          Public portfolio disclosures from covered US registered funds and
+          ETFs.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Estimate shared holdings and concentration across funds.</dd>
+          <dt>When to add</dt>
+          <dd>Two funds may give the portfolio overlapping issuer exposure.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Distinguish portfolio dates from public availability. Exclude
+            uncovered fund types and flag stale positions.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Bank exposure<span>data.bis.org</span></div>
+        <h3>BIS consolidated banking statistics</h3>
+        <p>
+          Banking groups’ worldwide claims aggregated across reporting systems.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Trace country risk on immediate counterparty and guarantor bases.
+          </dd>
+          <dt>When to add</dt>
+          <dd>A country shock could shift losses across guarantees.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            These measures overlap. Do not sum them or infer an individual
+            bank’s positions.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://data.bis.org/topics/CBS"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Bank exposure<span>data.bis.org</span></div>
+        <h3>BIS locational banking statistics</h3>
+        <p>International banking positions by office residence and currency.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Map cross-border funding and currency concentrations.</dd>
+          <dt>When to add</dt>
+          <dd>
+            A funding shock requires currency and booking-location context.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Office location differs from group nationality. Adjust for exchange
+            rates and series breaks.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://data.bis.org/topics/LBS"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Identifiers<span>gleif.org</span></div>
+        <h3>GLEIF API</h3>
+        <p>
+          Legal entity records, ownership information and mapped identifiers.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Resolve issuers and link subsidiaries to reporting groups.</dd>
+          <dt>When to add</dt>
+          <dd>Issuer names differ across holdings, filings and headlines.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Fuzzy matches need verification. Check relationship dates and
+            missing ownership records.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.gleif.org/en/lei-data/gleif-api"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Energy<span>eia.gov</span></div>
+        <h3>US EIA Open Data</h3>
+        <p>
+          Electricity, petroleum and gas data including weekly US gas storage.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Compare inventory changes with seasonal patterns and energy
+            exposure.
+          </dd>
+          <dt>When to add</dt>
+          <dd>An energy price move needs physical-market context.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Check units, geography and the publication date separately from the
+            reporting week.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.eia.gov/opendata/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Supply chain<span>comtrade.un.org</span></div>
+        <h3>UN Comtrade</h3>
+        <p>
+          Monthly and annual merchandise trade by product, reporter and trading
+          partner.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Estimate country-level import dependence for a disrupted product.
+          </dd>
+          <dt>When to add</dt>
+          <dd>A tariff or export restriction raises a sourcing question.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Harmonise product code editions and missing periods. Country flows
+            cannot establish supplier contracts.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://comtrade.un.org/en/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Supply chain<span>factset.com</span></div>
+        <h3>FactSet Revere Supply Chain Relationships</h3>
+        <p>
+          Company relationships including customers, suppliers, partners and
+          competitors.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Trace second-order exposures from a disrupted supplier to held
+            companies.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            A country-level disruption must be linked to specific issuers.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Separate direct and reverse disclosures. Verify historical coverage,
+            revenue weights and display rights.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.factset.com/marketplace/catalog/product/factset-revere-supply-chain-relationships"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Supply chain<span>newyorkfed.org</span></div>
+        <h3>New York Fed Global Supply Chain Pressure Index</h3>
+        <p>
+          Global pressure index combining transportation and manufacturing
+          indicators.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Compare a local incident with wider supply-chain conditions.</dd>
+          <dt>When to add</dt>
+          <dd>
+            Analysts need to separate local disruptions from broad stress.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            A global composite cannot identify a disrupted route. Verify release
+            vintages before backtesting.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.newyorkfed.org/research/policy/gscpi"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Weather<span>cds.climate.copernicus.eu</span></div>
+        <h3>Copernicus ERA5 hourly single levels</h3>
+        <p>Global gridded historical weather reanalysis from 1940 onward.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Measure heat and wind anomalies near energy or agricultural assets.
+          </dd>
+          <dt>When to add</dt>
+          <dd>A physical risk map needs a consistent historical baseline.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Preliminary ERA5T can change. Reanalysis is retrospective and
+            unsuitable as a contemporaneous forecast.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Macro &amp; holdings" data-core="0">
+        <div class="top">Weather<span>ncei.noaa.gov</span></div>
+        <h3>NOAA Climate Data Online API</h3>
+        <p>Weather and climate observations by station, location and date.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Cross-check a local weather shock with nearby station measurements.
+          </dd>
+          <dt>When to add</dt>
+          <dd>A gridded estimate needs an independent local observation.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Check station coverage, missing readings, units and distance to the
+            asset.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.ncei.noaa.gov/cdo-web/webservices/v2"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Specialist feeds" data-core="0">
+        <div class="top">Options<span>orats.com</span></div>
+        <h3>ORATS Data API</h3>
+        <p>
+          Historical options, implied volatility surfaces and skew measures.
+        </p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Compare downside skew with news tone.</dd>
+          <dt>When to add</dt>
+          <dd>Option quote snapshots are too sparse to fit stable surfaces.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Compare expiry, delta, dividend assumptions, volatility units and
+            sampling times.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://orats.com/data-api"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Specialist feeds" data-core="0">
+        <div class="top">Positioning<span>finra.org</span></div>
+        <h3>FINRA Equity Short Interest</h3>
+        <p>Reported short positions in US equities.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Check whether a squeeze narrative has support in reported positions.
+          </dd>
+          <dt>When to add</dt>
+          <dd>An analyst needs to measure crowding in a US stock.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Keep the publication date and settlement date separate. Daily
+            short-sale volume measures a different quantity.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.finra.org/finra-data/browse-catalog/equity-short-interest"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Specialist feeds" data-core="0">
+        <div class="top">Sentiment<span>lseg.com</span></div>
+        <h3>LSEG MarketPsych</h3>
+        <p>News and social-media language signals across markets.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Compare news and crowd reactions with source-specific histories.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            Multilingual sentiment is material and source controls pass a sample
+            audit.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Require explicit source filtering to exclude blogs. Decline opaque
+            blends if the provider cannot isolate sources.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.lseg.com/en/data-analytics/market-data/quantitative-economic-data-solutions/marketpsych-analytics-and-models"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Specialist feeds" data-core="0">
+        <div class="top">Crypto<span>docs.kraken.com</span></div>
+        <h3>Kraken WebSocket v2</h3>
+        <p>Spot book top and recent trade data for supported pairs.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>Compare venue-specific BTC/USD and ETH/USD spreads.</dd>
+          <dt>When to add</dt>
+          <dd>
+            A single exchange outage or venue spread materially affects alerts.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Keep venues separate. Compare the same product and UTC window with
+            fresh quotes on both sides.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://docs.kraken.com/api/docs/websocket-v2/ticker/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Specialist feeds" data-core="0">
+        <div class="top">Fundamentals<span>factset.com</span></div>
+        <h3>FactSet Fundamentals</h3>
+        <p>Company financial statements and standardized fundamentals.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Check reported figures across countries and accounting conventions.
+          </dd>
+          <dt>When to add</dt>
+          <dd>Coverage extends beyond the chosen public filing sources.</dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Confirm dated versions and filing timestamps before replaying
+            history.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.factset.com/marketplace/catalog/product/factset-fundamentals"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Specialist feeds" data-core="0">
+        <div class="top">Equities<span>tiingo.com</span></div>
+        <h3>Tiingo End-of-Day</h3>
+        <p>End-of-day OHLCV, adjusted prices, dividend and split fields.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Compare long-run daily returns and reconstruct corporate actions.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            The desk needs a daily price challenger with explicit corporate
+            action fields.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Check raw versus adjusted conventions. An end-of-day close cannot
+            replace a minute bar.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.tiingo.com/documentation/end-of-day"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+      <article data-group="Specialist feeds" data-core="0">
+        <div class="top">News<span>tiingo.com</span></div>
+        <h3>Tiingo News</h3>
+        <p>News records linked to tickers and publication times.</p>
+        <dl>
+          <dt>Research use</dt>
+          <dd>
+            Compare first discovery of the same headline across suppliers.
+          </dd>
+          <dt>When to add</dt>
+          <dd>
+            The existing provider misses material events or is too slow for the
+            holding period.
+          </dd>
+          <dt class="warn">Check first</dt>
+          <dd>
+            Enforce publisher and item eligibility. Use actual receipt and
+            review timestamps for research availability.
+          </dd>
+        </dl>
+        <footer>
+          <a
+            href="https://www.tiingo.com/documentation/news"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official source ↗</a
+          ><label><input type="checkbox" class="pick" /> Compare</label>
+        </footer>
+      </article>
+    </section>
+    <small
+      >Prepared for Sybil • Official documentation and product pages only •
+      Dataset count includes several services from the same provider.</small
+    >
+  </main>
+  <script src="providers.js"></script>
+</html>

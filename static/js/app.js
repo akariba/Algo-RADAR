@@ -29,6 +29,7 @@ let isManualSelect = false;       // true when user clicked tape / non-top resul
 let selectedTf     = '1d';        // active timeframe
 let showGbm        = true;        // GBM forecast cone visible
 let showVol        = true;        // volume subplot visible
+let instrumentRequest = 0;        // ignore stale timeframe responses
 let lastInstrumentData = null;    // cache last loaded instrument for redraw
 
 // ── bootstrap ─────────────────────────────────────────────────────────────────
@@ -131,6 +132,7 @@ function _updateMdsChip(status) {
   const labels = {
     live:         'Live',
     delayed:      'Delayed',
+    historical:   'Historical',
     unsupported:  'Unsupported',
     error:        'No Data',
     disconnected: 'Disconnected',
@@ -175,10 +177,10 @@ function renderTape(items) {
       ? `${item.name} (${item.symbol}) — ${item.error || st}`
       : `${item.name} (${item.symbol})`;
     return `<div class="tape-item"
-         title="${esc(tooltip)}"
+         title="${esc(tooltip)} · ${esc(item.source)} · ${esc(st)}"
          onclick="selectFromTape('${esc(item.yf_symbol)}','${esc(item.name)}')">
       <span class="tape-symbol">${esc(item.symbol)}</span>
-      <span class="tape-name">${esc(item.name)}</span>
+      <span class="tape-name">${esc(item.name)} · ${esc(item.source)} / ${esc(st)}</span>
       <span class="tape-price" style="${priceColor}">${price}</span>
       <span class="tape-chg ${st === 'live' || st === 'delayed' ? cls : 'flat'}">${pctTxt}</span>
     </div>`;
@@ -196,6 +198,9 @@ function renderTape(items) {
   } else if (hasDelayed) {
     const el = document.getElementById('ibkr-badge');
     if (el) { el.textContent = 'IBKR Delayed'; el.className = 'ibkr-badge delayed'; }
+  } else {
+    const el = document.getElementById('ibkr-badge');
+    if (el) { el.textContent = 'No current quote'; el.className = 'ibkr-badge'; }
   }
 }
 
@@ -375,6 +380,8 @@ function clearActionBar() {
 // ── instrument detail ─────────────────────────────────────────────────────────
 
 async function loadInstrument(symbol, name) {
+  const request = ++instrumentRequest;
+  lastInstrumentData = null;
   updateDetailHeader(name, symbol, null, null);
   _updateMdsChip('');
   clearActionBar();
@@ -391,8 +398,14 @@ async function loadInstrument(symbol, name) {
       CFG.INSTR_TIMEOUT
     );
 
+    if (request !== instrumentRequest) return;
     if (data.error) { panelError('chart-panel', data.error); _updateMdsChip('error'); return; }
 
+    if (data.timeframe !== selectedTf || (selectedTf === '4h' && data.data_source === 'yfinance')) {
+      panelError('chart-panel', 'The data source did not return the requested interval.');
+      _updateMdsChip('error');
+      return;
+    }
     lastInstrumentData = data;
 
     _updateMdsChip(data.market_data_status || '');
@@ -408,7 +421,11 @@ async function loadInstrument(symbol, name) {
 
     console.log('[instrument] rendered', symbol);
   } catch (err) {
-    if (err.message === 'timeout') {
+    if (request !== instrumentRequest) return;
+    if (selectedTf === '4h' && err.message.startsWith('HTTP 404:')) {
+      panelEmpty('chart-panel', 'Four-hour data unavailable. Choose 1H or 1D, or check the IBKR connection.');
+      _updateMdsChip('error');
+    } else if (err.message === 'timeout') {
       panelTimeout('chart-panel', `${name} (${symbol})`);
       _updateMdsChip('error');
     } else {
@@ -468,7 +485,7 @@ function renderChart(data) {
 
   const rect = container.getBoundingClientRect();
   if (rect.width < 10 || rect.height < 10) {
-    setTimeout(() => renderChart(data), CFG.CHART_RERENDER);
+    setTimeout(() => { if (data === lastInstrumentData) renderChart(data); }, CFG.CHART_RERENDER);
     return;
   }
 
@@ -611,15 +628,15 @@ function renderChart(data) {
 
 function _buildGbmCone(data, historicDates, tf) {
   const last     = data.last;
-  const sigmaAnn = Math.max((data.realized_vol || 15) / 100, 0.02);
-  const exp5d    = (data.expected_5d || 1.0) / 100;
-
-  // bars_per_year per timeframe → annualised to daily drift
+  // expected_5d is a five-bar volatility magnitude, never a return estimate.
+  // Assume zero arithmetic drift. The GBM mean stays at spot, while its
+  // median includes the negative half-variance term in log space.
   const barsPerYear = { '5m': 78*252, '1h': 7*252, '4h': 2*252, '1d': 252, '1w': 52 };
-  const bpy    = barsPerYear[tf] || 252;
-  const muAnn  = exp5d * (bpy / 5);                      // annualised
-  const muBar  = muAnn / bpy;                             // per bar
-  const sigBar = sigmaAnn / Math.sqrt(bpy);               // per bar
+  const bpy = barsPerYear[tf];
+  if (!Number.isFinite(bpy) || !Number.isFinite(last) || last <= 0 ||
+      !Number.isFinite(data.realized_vol) || data.realized_vol < 0 ||
+      !historicDates.length) return [];
+  const sigBar = data.realized_vol / 100 / Math.sqrt(bpy);
 
   const nFwd   = 20;                                      // project 20 bars forward
   const lastDate = historicDates[historicDates.length - 1];
@@ -629,7 +646,7 @@ function _buildGbmCone(data, historicDates, tf) {
   // Correct GBM cone: S(t) = S0 * exp((mu - 0.5*sigma²)*t ± n*sigma*sqrt(t))
   // Using sqrt(i) for diffusion scaling — NOT linear sigBar*i which explodes
   const allDates = [lastDate, ...futureDates];
-  const drift  = muBar - 0.5 * sigBar * sigBar;
+  const drift  = -0.5 * sigBar * sigBar;
   const median = allDates.map((_, i) => last * Math.exp(drift * i));
   const up1    = allDates.map((_, i) => last * Math.exp(drift * i + sigBar * Math.sqrt(i)));
   const dn1    = allDates.map((_, i) => last * Math.exp(drift * i - sigBar * Math.sqrt(i)));
@@ -655,8 +672,8 @@ function _buildGbmCone(data, historicDates, tf) {
       hoverinfo: 'skip', showlegend: false },
     // median path
     { type: 'scatter', mode: 'lines', x: allDates, y: median,
-      name: 'GBM', line: { color: `rgba(${dirColor},0.70)`, width: 1.5, dash: 'dash' },
-      hovertemplate: 'GBM: %{y:.4~f}<extra></extra>' },
+      name: 'GBM median (μ = 0)', line: { color: `rgba(${dirColor},0.70)`, width: 1.5, dash: 'dash' },
+      hovertemplate: 'GBM median (μ = 0)  %{y:.4~f}<extra></extra>' },
   ];
 }
 
@@ -797,7 +814,7 @@ function renderNews(items, name, symbol) {
   if (!list) return;
 
   if (!items || items.length === 0) {
-    list.innerHTML = `<div class="inline-state">No linked headlines for ${esc(name)} (${esc(symbol)}).</div>`;
+    list.innerHTML = `<div class="inline-state">No approved headlines for ${esc(name)} (${esc(symbol)}).</div>`;
     return;
   }
 

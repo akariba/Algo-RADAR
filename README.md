@@ -2,7 +2,7 @@
 
 # ⚡ SYBIL Algo-RADAR
 
-### Cross-Asset Opportunity Radar — Live Trading Intelligence Platform
+### Cross-Asset Opportunity Radar — Investment Research
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3b7ae8?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![Flask](https://img.shields.io/badge/Flask-3.x-00bfa0?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com)
@@ -10,13 +10,17 @@
 [![IBKR](https://img.shields.io/badge/IBKR-ib__insync-d4a03a?style=for-the-badge)](https://ib-insync.readthedocs.io)
 [![License](https://img.shields.io/badge/License-MIT-4a6080?style=for-the-badge)](LICENSE)
 
-> **Real-time cross-asset signal scanner** with IBKR live data, multi-timeframe charts, GBM forecast cones, order-flow analysis, 3D research surfaces, and a full no-look-ahead backtest engine — all in a single Flask app with zero frontend framework dependencies.
+> **Research branch** · Inspect event evidence, stress a book, and compare a hedge with and without costs. The new desk runs on local port 5056 using fictional news and simulated or supplied returns.
 
 </div>
 
----
+## [Start the research desk](RESEARCH_DESK.md)
 
-## 📺 Live Demo
+[Open VS Code for the Web](https://vscode.dev/github/akariba/Algo-RADAR/tree/sybil/research-desk) · [Local VS Code workspace](Sybil.code-workspace) · [Data directory](sybil_research/static/providers.json)
+
+The instructions below describe the original radar. Market coverage depends on the configured provider and entitlements. Screens and figures are illustrations.
+
+## Original radar routes
 
 ```
 http://localhost:5055          → Main Radar
@@ -29,7 +33,7 @@ http://localhost:5055/research/backtest → Strategy Backtest
 ## 🖥️ Screenshots
 
 ### Main Opportunity Radar
-> Live tape strip · ranked opportunity list · multi-timeframe chart · GBM forecast cone · volume & order flow · trade structure · news sentiment
+> Live tape strip · ranked opportunity list · multi-timeframe chart · GBM forecast cone · volume & order flow · trade structure · reviewed news sources
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -121,7 +125,7 @@ http://localhost:5055/research/backtest → Strategy Backtest
 - **IBKR ib_insync** — live or delayed quotes, historical bars
 - **yfinance fallback** — seamless if IBKR unavailable
 - **Market tape** — 14-symbol scrolling ticker strip with live prices
-- **News sentiment** — per-instrument headlines with tag classification (policy / earnings / geo-risk / earnings)
+- **Headline topics** — per-instrument headlines with tag classification (policy / earnings / geo-risk / earnings)
 
 ### 🧪 3D Research Lab (`/lab/3d`)
 - **Return Density Surface** — GBM-derived probability distribution over time horizon
@@ -131,7 +135,7 @@ http://localhost:5055/research/backtest → Strategy Backtest
 
 ### 📈 Backtest Engine (`/research/backtest`)
 - **4 strategies**: Regime Adaptive Trend · Mean Reversion · Momentum Breakout · Volatility Filtered Trend
-- **No look-ahead bias** — signal at bar T close → execute at bar T+1 open
+- **Order timing** — signal at bar T close → execute at bar T+1 open
 - **Transaction costs** — 0.05% per side (0.10% round-trip)
 - **IS/OOS split** — default 70/30 chronological, configurable
 - **Full metrics** — Sharpe · Sortino · CAGR · Max DD · Overfit Risk flag
@@ -147,7 +151,7 @@ radar_v1/
 ├── services/
 │   ├── signals.py            # Signal engine (EMA, RSI, BB, regime, trade structure)
 │   ├── ibkr_client.py        # IBKR ib_insync wrapper (historical bars, live quotes)
-│   ├── backtest.py           # Walk-forward backtest engine (no look-ahead)
+│   ├── backtest.py           # Walk-forward backtest engine (next-open execution)
 │   ├── contract_map.py       # IBKR contract mappings for universe symbols
 │   └── massive_client.py     # Optional external data client
 ├── templates/
@@ -287,7 +291,7 @@ The signal engine (`services/signals.py`) computes per-instrument:
 | Setup type | trend continuation / mean-reversion / breakout / range-fade |
 | Regime | trend / ranging / stress |
 | Trade structure | Entry zone · Stop · T1 · T2 · R/R · Risk note |
-| GBM expected 5D | Lognormal drift projection |
+| GBM expected 5D | Volatility scale with a zero arithmetic drift cone |
 | Realized vol | Annualised from log returns |
 
 ---

@@ -1,0 +1,68 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "extensions": {
+    "recommendations": [
+      "ms-python.python",
+      "ms-python.debugpy",
+      "anthropic.claude-code"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Sybil research desk · localhost",
+        "type": "debugpy",
+        "request": "launch",
+        "program": "${workspaceFolder}/run_desk.py",
+        "console": "integratedTerminal",
+        "justMyCode": true
+      }
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Sybil · Python tests",
+        "type": "process",
+        "command": "${command:python.interpreterPath}",
+        "args": [
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests"
+        ],
+        "group": "test",
+        "problemMatcher": []
+      },
+      {
+        "label": "Sybil · Chart tests",
+        "type": "process",
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/chart_units.js"
+        ],
+        "group": "test",
+        "problemMatcher": []
+      },
+      {
+        "label": "Sybil · Browser checks (start local desk first)",
+        "type": "process",
+        "command": "${command:python.interpreterPath}",
+        "args": [
+          "tests/browser_smoke.py"
+        ],
+        "group": "test",
+        "problemMatcher": []
+      }
+    ]
+  }
+}

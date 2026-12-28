@@ -24,3 +24,14 @@ env/
 
 # logs / runtime
 *.log
+
+# Local configuration and research inputs
+.env.*
+!.env.example
+.claude/settings.local.json
+instance/
+*.db
+*.sqlite*
+private_data/
+playwright-report/
+.ruff_cache/

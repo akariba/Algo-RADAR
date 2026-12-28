@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Sybil • Research desk</title
+  ><link rel="stylesheet" href="assets/desk.css" />
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#71edd0" d="M17 0 3 10v10l10 7V16l5 3V9l11 7V8Z" />
+          <path fill="#6ba6ff" d="M29 19 17 11v9l-3-1v9l4 3 11-7z" /></svg
+        >Sybil
+      </div>
+      <nav>
+        <button data-show="atlas">Event map</button
+        ><button data-show="scenario">Stress test</button
+        ><button data-show="hedge">Hedge lab</button
+        ><button data-show="methodology">Methods</button
+        ><a href="assets/providers.html" target="_blank" rel="noopener"
+          >Data atlas ↗</a
+        >
+      </nav>
+      <span class="tag" id="mode">OFFLINE RESEARCH</span>
+    </header>
+    <main>
+      <div id="status" role="alert"></div>
+      <section id="atlas">
+        <div class="between">
+          <div>
+            <span class="eyebrow">01 / GLOBAL RESEARCH</span>
+            <h1>Market events</h1>
+          </div>
+          <div class="tools">
+            <input
+              type="search"
+              id="filter"
+              placeholder="Search a ticker or place"
+              aria-label="Filter stories"
+            /><select id="when" aria-label="Replay snapshot">
+              <option value="">28 Dec · 16:00 UTC</option>
+              <option value="2026-12-28T14:00:00Z">28 Dec · 14:00 UTC</option>
+              <option value="2026-12-28T08:00:00Z">28 Dec · 08:00 UTC</option>
+              <option value="2026-12-27T16:00:00Z">27 Dec · 16:00 UTC</option>
+            </select>
+          </div>
+        </div>
+        <div class="workspace">
+          <div class="panel map">
+            <div class="between strip">
+              <b id="totals">Loading events</b><span>FICTIONAL · DEC 2026</span>
+            </div>
+            <svg
+              id="geo"
+              viewBox="0 0 1000 460"
+              role="group"
+              aria-label="Event locations"
+            ></svg>
+            <div class="between strip">
+              <span class="legend"
+                ><i></i>Positive <i></i>Negative <i></i>Neutral</span
+              ><span>Tone for first ticker · Natural Earth</span>
+            </div>
+          </div>
+          <div id="detail" class="panel" aria-live="polite"></div>
+        </div>
+        <div class="between">
+          <h2>News replay</h2>
+          <span id="counts"></span>
+        </div>
+        <div id="feed"></div>
+      </section>
+      <section id="scenario" hidden>
+        <span class="eyebrow">02 / EVENT SCENARIO</span>
+        <h1>What could the move cost?</h1>
+        <p id="source"></p>
+        <div class="workspace">
+          <form class="panel" id="shockform">
+            <h2>Portfolio sensitivities</h2>
+            <p>
+              Editable examples. Enter signed USD exposures and dimensionless
+              factor betas. Negative values represent short exposures.
+            </p>
+            <div class="grid heads">
+              <b>Position</b><b>Value · USD</b><b>Equity β</b><b>Oil β</b>
+            </div>
+            <div id="book"></div>
+            <h2>Market shocks</h2>
+            <div class="tools">
+              <label
+                >Equity %<input
+                  required
+                  type="number"
+                  step="any"
+                  min="-100"
+                  max="100"
+                  id="eq" /></label
+              ><label
+                >Oil %<input
+                  required
+                  type="number"
+                  step="any"
+                  min="-100"
+                  max="100"
+                  id="oil" /></label
+              ><button type="button" id="example">Use example</button>
+            </div>
+            <h2>Equity hedge · β = 1</h2>
+            <div class="tools">
+              <label
+                >Value · USD<input
+                  required
+                  type="number"
+                  id="overlay"
+                  value="-60000"
+                  step="any" /></label
+              ><label
+                >Cost · USD<input
+                  required
+                  type="number"
+                  min="0"
+                  id="fee"
+                  value="150"
+                  step="any"
+              /></label>
+            </div>
+            <p>Enter zero for hedge value and cost to remove the overlay.</p>
+            <button class="accent">Run both directions →</button>
+          </form>
+          <div class="panel" id="out" aria-live="polite"></div>
+        </div>
+      </section>
+      <section id="hedge" hidden>
+        <span class="eyebrow">03 / ROLLING MODEL</span>
+        <h1>Hedge comparison</h1>
+        <p>
+          This separate experiment uses simulated daily returns unless you load
+          a return file. It does not use the stress-test positions.
+        </p>
+        <div class="tools" id="controls">
+          <label
+            >Hedge proxy<select id="proxy">
+              <option>SPY</option>
+              <option>QQQ</option>
+              <option>TLT</option>
+            </select></label
+          ><label
+            >Lookback<select id="look">
+              <option value="20">20 days</option>
+              <option selected value="60">60 days</option>
+              <option value="120">120 days</option>
+            </select></label
+          ><label
+            >One-way cost<select id="cost">
+              <option value="0">0 bp</option>
+              <option selected value="5">5 bp</option>
+              <option value="15">15 bp</option>
+              <option value="30">30 bp</option>
+            </select></label
+          ><label
+            >Daily returns<input
+              id="csv"
+              type="file"
+              accept=".csv,text/csv" /></label
+          ><button id="clear">Reset sample</button>
+        </div>
+        <details>
+          <summary>CSV format and privacy</summary>
+          <p>
+            Use authorised anonymous returns only. This file is parsed in your
+            browser and the two return series are sent to the running Flask
+            server for calculation. This module does not store them. Use a
+            header like <code>date,portfolio,SPY</code> and unquoted rows like
+            <code>2026-02-02,0.004,-0.008</code>. Use SPY, QQQ or TLT for column
+            three. Use decimal returns, one row per common trading date, 41 plus
+            the lookback through 5,000 rows. Verify calendars, corporate
+            actions, currency and close times before using the data.
+          </p>
+        </details>
+        <div id="risk" aria-live="polite"></div>
+      </section>
+      <section id="methodology" hidden>
+        <span class="eyebrow">04 / METHODOLOGY</span>
+        <h1>What the numbers mean</h1>
+        <div class="docs">
+          <div class="panel">
+            <h2>Event map</h2>
+            <p>
+              The 12 scenarios are fictional. Markers locate the event. They do
+              not measure where a portfolio is exposed. Replay includes only
+              information available at the selected time. Duplicate publications
+              do not increase evidence quality.
+            </p>
+            <p>
+              Tone ranges from −1 to +1 per ticker, assigned for illustration.
+              Severity grades potential disruption from 1 to 5. Neither
+              represents the chance of a profitable trade. Positioning,
+              volatility and news direction are separate.
+            </p>
+          </div>
+          <div class="panel">
+            <h2>Linear stress test</h2>
+            <p>
+              Multiply each signed market value by the sum of its factor betas
+              times the user’s decimal shocks. Subtract the hedge cost once.
+              Reverse all shocks to see the other direction. Position and factor
+              breakdowns exclude the overlay.
+            </p>
+            <p>
+              Betas are illustrative. This linear calculation omits nonlinear
+              exposures, financing, margin and path effects. It cannot reprice
+              options.
+            </p>
+          </div>
+          <div class="panel">
+            <h2>Rolling hedge</h2>
+            <p>
+              Hedge ratio = covariance of book and proxy returns divided by
+              proxy variance. Estimate through day t−2, rebalance at t−1 close
+              and apply to day t. Ratios are capped at ±1.5. Positive ratios
+              short the proxy. The model charges costs on absolute ratio
+              changes.
+            </p>
+            <p>
+              Volatility uses 252 days. The daily 95% expected shortfall
+              averages the worst 5% of daily returns as losses, with fractional
+              weights at the boundary. Drawdown measures peak-to-trough loss.
+              Keep evaluation dates fixed when comparing windows.
+            </p>
+          </div>
+          <div class="panel">
+            <h2>Data sources</h2>
+            <p>
+              The desk has no live feeds or order routing. Offline parsers
+              support captured US stock bars and reviewed news. Price
+              comparisons require matching sessions, raw basis and venue
+              coverage. A vendor disagreement cannot silently change the source.
+            </p>
+            <a href="assets/providers.html" target="_blank" rel="noopener"
+              >Explore the data atlas ↗</a
+            >
+            <p>
+              Map geometry from
+              <a
+                href="https://www.naturalearthdata.com/"
+                target="_blank"
+                rel="noopener"
+                >Natural Earth</a
+              >. Boundaries are illustrative.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="assets/desk.js"></script>
+  </body>
+</html>

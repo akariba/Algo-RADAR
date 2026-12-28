@@ -9,9 +9,9 @@ Routes:
   GET /api/opportunities        → ranked top-12 opportunities (yfinance signals)
 
 Data source priority:
-  tape quotes        → IBKR only (live or delayed depending on subscription)
+  tape quotes        → IBKR with labelled historical fallback
   instrument chart   → IBKR historical bars first, yfinance fallback
-  instrument quote   → IBKR live quote overlaid on chart data
+  instrument quote   → IBKR quote recorded separately from signal data
   opportunities      → yfinance (parallel, no IBKR lock contention)
   headlines          → yfinance news
 """
@@ -20,6 +20,8 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
+from urllib.parse import urlsplit
 import os
 import threading
 import time
@@ -68,7 +70,19 @@ app.config["AWS_REGION"]                  = os.environ.get("AWS_REGION", "eu-cen
 app.config["SES_SENDER_EMAIL"]            = os.environ.get("SES_SENDER_EMAIL", "noreply@sybilradar.com")
 app.config["APP_BASE_URL"]                = os.environ.get("APP_BASE_URL", "http://localhost:5055")
 app.config["EMAIL_TOKEN_EXPIRY"]          = int(os.environ.get("EMAIL_TOKEN_EXPIRY", 86400))
-CORS(app)
+CORS(app, resources={r"/api/.*": {"origins": "*"}})
+
+from sybil_research import create_blueprint
+
+def _desk_access():
+    # Offline extension. Remote deployments need server-side identity and policy.
+    return (request.remote_addr in ("127.0.0.1", "::1")
+            and request.host.split(":")[0] in ("localhost", "127.0.0.1")
+            and not request.headers.get("X-Forwarded-For")
+            and (request.method == "GET" or request.headers.get("Sec-Fetch-Site") != "cross-site"))
+
+app.config["SYBIL_RESEARCH_AUTH"] = _desk_access
+app.register_blueprint(create_blueprint())
 
 from auth.models import db
 from auth.routes import auth_bp, limiter
@@ -126,7 +140,7 @@ def _score_sentiment(text: str) -> float:
     neg = ["fall", "drop", "decline", "loss", "cut", "miss", "weak", "bear",
            "crash", "risk", "warn", "downgrade", "sell", "negative", "concern",
            "slump", "plunge", "tumble", "disappoints"]
-    t = text.lower()
+    t = set(re.findall(r"[a-z]+", text.lower()))
     score = sum(0.3 for w in pos if w in t) - sum(0.3 for w in neg if w in t)
     return round(max(-1.0, min(1.0, score)), 2)
 
@@ -156,20 +170,21 @@ def _generate_news_bullets(title: str, risk_tag: str, label: str, name: str) -> 
     elif label == "bearish":
         b2 = f"Negative tone — monitor for follow-through selling in {name}. Consider whether this headline invalidates the current entry thesis."
     else:
-        b2 = f"Neutral or ambiguous tone — provides context but does not directly confirm the current bias for {name}."
+        b2 = "No sentiment assessed. Check the original publication."
     return [b1, b2]
 
 
 def _tag_news(title: str) -> str:
-    t = title.lower()
-    if any(w in t for w in ["fed", "rate", "inflation", "gdp", "fomc", "treasury",
+    words = re.findall(r"[a-z]+", title.lower())
+    t = set(words) | {a + " " + b for a, b in zip(words, words[1:])}
+    if any(w in t for w in ["fed", "rate", "rates", "inflation", "gdp", "fomc", "treasury",
                               "yield", "central bank", "powell", "monetary", "fiscal"]):
         return "policy"
     if any(w in t for w in ["earnings", "eps", "revenue", "beats", "misses",
                               "guidance", "quarter", "profit", "margin"]):
         return "earnings"
     if any(w in t for w in ["war", "conflict", "military", "sanction", "opec",
-                              "geopolit", "attack", "crisis", "strike", "tension"]):
+                              "geopolitical", "attack", "crisis", "strike", "tension"]):
         return "geo-risk"
     if any(w in t for w in ["supply", "shortage", "shipment", "port", "logistics",
                               "production", "capacity", "inventory", "disruption"]):
@@ -262,7 +277,7 @@ def login_page():
 @app.route("/app")
 def index():
     threading.Thread(target=_inc_visits, daemon=True).start()
-    return render_template("index.html")
+    return render_template("index.html", desk_enabled=_desk_access())
 
 @app.route("/api/stats")
 def stats():
@@ -364,9 +379,10 @@ def tape():
                     p0   = float(hist["Close"].iloc[-2])
                     p1   = float(hist["Close"].iloc[-1])
                     chg  = p1 - p0
-                    pct  = chg / p0 if p0 else 0.0
+                    pct  = 100.0 * chg / p0 if p0 else None
                     q = {"price": round(p1, 4), "change": round(chg, 4),
-                         "change_pct": round(pct, 6), "source": "yfinance", "status": "ok"}
+                         "change_pct": round(pct, 6) if pct is not None else None,
+                         "source": "yfinance", "status": "historical"}
             except Exception:
                 pass
         results.append({
@@ -429,17 +445,11 @@ def instrument():
     sig["symbol"]     = _display(symbol)
     sig["yf_symbol"]  = symbol
 
-    # ── 3. Overlay IBKR live quote ───────────────────────────────────────────
+    # ── 3. Keep the quote separate from the chart basis ───────────────────────────────────────────
     live = ibkr.get_live_quote(symbol)
-    if live.get("price"):
-        sig["last"]       = live["price"]
-        sig["change"]     = live["change"]
-        sig["change_pct"] = live["change_pct"]
-        sig["market_data_status"] = live["status"]        # "live" | "delayed"
-    else:
-        sig["market_data_status"] = live.get("status", "error")   # "error" | "unsupported"
-        if live.get("error"):
-            sig["market_data_note"] = live["error"]
+    sig["separate_quote"] = {k:live.get(k) for k in
+                             ("price","change","change_pct","source","status")}
+    sig["market_data_status"] = "historical"
 
     sig["why_now"]         = build_why_now(sig)
     sig["trade_structure"] = build_trade_structure(sig)
@@ -456,9 +466,9 @@ def instrument():
             title   = content.get("title", "") or n.get("title", "")
             if not title:
                 continue
-            # URL: prefer clickThroughUrl → canonicalUrl → legacy "link"
+            # URL: prefer canonicalUrl → clickThroughUrl → legacy "link"
             url = ""
-            for url_key in ("clickThroughUrl", "canonicalUrl"):
+            for url_key in ("canonicalUrl", "clickThroughUrl"):
                 obj = content.get(url_key)
                 if isinstance(obj, dict):
                     url = obj.get("url", "")
@@ -486,8 +496,16 @@ def instrument():
                     published = int(pub_raw or 0)
             except Exception:
                 published = 0
-            score    = _score_sentiment(title)
-            label    = _sentiment_label(score)
+            # Exclude non-approved sources from the legacy headline display.
+            # This display never feeds the reviewed entity-sentiment engine.
+            parsed = urlsplit(url)
+            if (not isinstance(publisher, str) or not publisher.strip() or parsed.username is not None
+                    or parsed.scheme != "https" or parsed.hostname not in
+                    {"www.reuters.com", "www.sec.gov", "www.federalreserve.gov",
+                     "www.ecb.europa.eu", "www.bls.gov", "www.cftc.gov"}
+                    or "blog" in (title+url+publisher).lower()):
+                continue
+            label    = ""  # unvalidated headline counts cannot determine direction
             risk_tag = _tag_news(title)
             bullets  = _generate_news_bullets(title, risk_tag, label, name)
             news_items.append({
@@ -495,7 +513,7 @@ def instrument():
                 "publisher": publisher,
                 "link":      url,
                 "published": published,
-                "sentiment": score,
+                "sentiment": None,
                 "label":     label,
                 "risk_tag":  risk_tag,
                 "bullets":   bullets,
@@ -504,7 +522,7 @@ def instrument():
     except Exception:
         sig["news"] = []
 
-    _cache_set(f"instrument:{symbol}", sig)
+    _cache_set(f"instrument:{symbol}:{tf}", sig)
     return jsonify(sig)
 
 
