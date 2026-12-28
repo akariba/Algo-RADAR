@@ -1,6 +1,7 @@
-"""Opt-in Flask research extension. No network, portfolios, brokers or data writes."""
+"""Opt-in Flask research extension. No network, brokers or persistent data writes."""
 
 from .risk import research_risk
+from .book import BASES, connect
 from .events import research_events
 from .scenario import event_loss
 
@@ -38,7 +39,7 @@ def create_blueprint():
 
     @bp.get("/")
     def desk():
-        return render_template("sybil_desk.html")
+        return render_template("sybil_desk.html", bases=BASES)
 
     @bp.get("/api/events")
     def events():
@@ -57,7 +58,7 @@ def create_blueprint():
 
     @bp.post("/api/<operation>")
     def calculate(operation):
-        if operation not in {"scenario", "risk"}:
+        if operation not in {"scenario", "risk", "book"}:
             abort(404)
         if request.mimetype != "application/json":
             return jsonify(error="JSON required."), 415
@@ -67,6 +68,18 @@ def create_blueprint():
             data = json.loads(request.get_data(), object_pairs_hook=unique)
             if not isinstance(data, dict):
                 raise ValueError("Expected an object.")
+            if operation == "book":
+                if set(data) - {
+                    "weights",
+                    "moves",
+                    "base",
+                    "usd_move",
+                    "hedge",
+                    "window",
+                    "cost_bps",
+                }:
+                    raise ValueError("Unexpected portfolio field.")
+                return jsonify(connect(**data))
             if operation == "scenario":
                 if set(data) - {"positions", "shocks", "hedge"}:
                     raise ValueError("Unexpected scenario field.")

@@ -14,9 +14,45 @@ with sync_playwright() as pw:
         errs = []
         p.on("pageerror", lambda e: errs.append(str(e)))
         p.goto(base)
+        p.wait_for_selector("#linked")
+        assert p.locator("#portfolio").is_visible()
+        assert not p.locator("#csv").is_visible()
+        assert not p.input_value("#move-SPY")
+        assert p.locator("#base option").count() == 25
+        p.click("#calculate")
+        assert "Needs input" in p.inner_text("#book-error")
+        p.click("#worked")
+        p.wait_for_selector("#history svg")
+        assert "-3.31%" in p.inner_text("#result")
+        assert "-5.92%" in p.inner_text("#result")
+        assert "252 DAYS" in p.inner_text("#history")
+        assert p.evaluate("document.documentElement.scrollWidth") <= width
+        with p.expect_download() as save:
+            p.click("#save-book")
+        export = json.loads(Path(save.value.path()).read_text())
+        assert abs(export["results"]["unhedged"] + 0.05916) < 1e-10
+        assert export["history"] == "simulated"
+        p.fill("#move-USD", "")
+        assert not p.locator("#history").is_visible()
+        p.click("#calculate")
+        assert "USD" in p.inner_text("#book-error")
+        p.select_option("#base", value="USD")
+        assert not p.locator("#move-USD").count()
+        p.click("#calculate")
+        p.wait_for_selector("#history svg")
+        assert "-4.20%" in p.inner_text("#result")
+        p.click("#paste-toggle")
+        p.fill("#paste", "SPY 50%\nSPY 10%")
+        p.click("#apply")
+        assert "once" in p.inner_text("#paste-msg")
+        p.fill("#paste", "SPY 65,5%\nTLT 25%")
+        p.click("#apply")
+        assert "9.50%" in p.inner_text("#cash")
+        p.click("#add-holding")
+        assert p.locator("#weights input").count() == 3
+        p.click("#show-map")
         p.wait_for_selector("#stress")
         assert p.locator(".pin").count() == 12
-        print(width, p.title(), p.evaluate("document.documentElement.scrollWidth"))
         assert p.evaluate("document.documentElement.scrollWidth") <= width
         p.select_option("#when", index=1)
         p.get_by_text("9 mapped", exact=False).wait_for()
@@ -24,22 +60,10 @@ with sync_playwright() as pw:
         assert p.locator(".pin").count() >= 1
         p.locator(".story").last.click()
         p.click("#stress")
-        p.click("#example")
-        p.click("form .accent")
-        p.wait_for_selector("#export")
-        assert "-$750" in p.inner_text("#out"), p.inner_text("#out")
-        assert p.evaluate("document.documentElement.scrollWidth") <= width
-        with p.expect_download() as save:
-            p.click("#export")
-        assert (
-            json.loads(Path(save.value.path()).read_text())["results"]["net_pnl"]
-            == -750
-        )
-        p.click("button[data-show=hedge]")
-        p.wait_for_selector("#risk svg")
-        p.select_option("#proxy", value="TLT")
-        p.wait_for_selector("#risk .warn:not(:empty)")
-        assert p.evaluate("document.documentElement.scrollWidth") <= width
+        p.wait_for_selector("#portfolio")
+        assert "No direct link" in p.inner_text("#connections")
+        p.click("button[data-show=advanced]")
+        assert p.locator("#csv").is_visible()
         p.set_input_files(
             "#csv",
             dict(
@@ -56,7 +80,7 @@ with sync_playwright() as pw:
         )
         p.get_by_text("SUPPLIED CSV", exact=False).wait_for()
         p.click("#clear")
-        p.get_by_text("SIMULATED / 252", exact=False).wait_for()
+        assert not p.locator("#risk svg").count()
         p.click("button[data-show=methodology]")
         assert p.locator("#methodology").is_visible()
         p.goto(base + "assets/providers.html")

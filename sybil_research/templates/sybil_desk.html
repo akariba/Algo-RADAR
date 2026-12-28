@@ -4,7 +4,10 @@
     name="viewport"
     content="width=device-width, initial-scale=1"
   /><title>Sybil • Research desk</title
-  ><link rel="stylesheet" href="assets/desk.css" />
+  ><link rel="stylesheet" href="assets/desk.css" /><link
+    rel="stylesheet"
+    href="assets/book.css"
+  />
   <body>
     <header>
       <div class="brand">
@@ -14,9 +17,9 @@
         >Sybil
       </div>
       <nav>
-        <button data-show="atlas">Event map</button
-        ><button data-show="scenario">Stress test</button
-        ><button data-show="hedge">Hedge lab</button
+        <button data-show="portfolio">Portfolio</button
+        ><button data-show="atlas">Event map</button>
+        <button data-show="advanced">Advanced</button
         ><button data-show="methodology">Methods</button
         ><a href="assets/providers.html" target="_blank" rel="noopener"
           >Data atlas ↗</a
@@ -26,7 +29,8 @@
     </header>
     <main>
       <div id="status" role="alert"></div>
-      <section id="atlas">
+      {% include "portfolio.html" %}
+      <section id="atlas" hidden>
         <div class="between">
           <div>
             <span class="eyebrow">01 / GLOBAL RESEARCH</span>
@@ -71,76 +75,17 @@
         </div>
         <div id="feed"></div>
       </section>
-      <section id="scenario" hidden>
-        <span class="eyebrow">02 / EVENT SCENARIO</span>
-        <h1>What could the move cost?</h1>
-        <p id="source"></p>
-        <div class="workspace">
-          <form class="panel" id="shockform">
-            <h2>Portfolio sensitivities</h2>
-            <p>
-              Editable examples. Enter signed USD exposures and dimensionless
-              factor betas. Negative values represent short exposures.
-            </p>
-            <div class="grid heads">
-              <b>Position</b><b>Value · USD</b><b>Equity β</b><b>Oil β</b>
-            </div>
-            <div id="book"></div>
-            <h2>Market shocks</h2>
-            <div class="tools">
-              <label
-                >Equity %<input
-                  required
-                  type="number"
-                  step="any"
-                  min="-100"
-                  max="100"
-                  id="eq" /></label
-              ><label
-                >Oil %<input
-                  required
-                  type="number"
-                  step="any"
-                  min="-100"
-                  max="100"
-                  id="oil" /></label
-              ><button type="button" id="example">Use example</button>
-            </div>
-            <h2>Equity hedge · β = 1</h2>
-            <div class="tools">
-              <label
-                >Value · USD<input
-                  required
-                  type="number"
-                  id="overlay"
-                  value="-60000"
-                  step="any" /></label
-              ><label
-                >Cost · USD<input
-                  required
-                  type="number"
-                  min="0"
-                  id="fee"
-                  value="150"
-                  step="any"
-              /></label>
-            </div>
-            <p>Enter zero for hedge value and cost to remove the overlay.</p>
-            <button class="accent">Run both directions →</button>
-          </form>
-          <div class="panel" id="out" aria-live="polite"></div>
-        </div>
-      </section>
-      <section id="hedge" hidden>
-        <span class="eyebrow">03 / ROLLING MODEL</span>
-        <h1>Hedge comparison</h1>
+      <section id="advanced" hidden>
+        <span class="eyebrow">ADVANCED</span>
+        <h1>Import track record</h1>
         <p>
-          This separate experiment uses simulated daily returns unless you load
-          a return file. It does not use the stress-test positions.
+          For analysts with matched return histories. This calculation is
+          separate from the portfolio scenario. It does not change your
+          holdings.
         </p>
         <div class="tools" id="controls">
           <label
-            >Hedge proxy<select id="proxy">
+            >Hedge proxy<select id="proxy" disabled>
               <option>SPY</option>
               <option>QQQ</option>
               <option>TLT</option>
@@ -163,7 +108,7 @@
               id="csv"
               type="file"
               accept=".csv,text/csv" /></label
-          ><button id="clear">Reset sample</button>
+          ><button id="clear">Clear file</button>
         </div>
         <details>
           <summary>CSV format and privacy</summary>
@@ -179,6 +124,66 @@
           </p>
         </details>
         <div id="risk" aria-live="polite"></div>
+        <details id="factor-model">
+          <summary>Custom factor stress test · signed USD exposures</summary>
+          <p id="source"></p>
+          <div class="workspace">
+            <form class="panel" id="shockform">
+              <h2>Portfolio sensitivities</h2>
+              <p>
+                Independent of your portfolio. Enter signed USD exposures and
+                dimensionless factor betas. Negative values represent short
+                exposures.
+              </p>
+              <div class="grid heads">
+                <b>Position</b><b>Value · USD</b><b>Equity β</b><b>Oil β</b>
+              </div>
+              <div id="book"></div>
+              <h2>Market shocks</h2>
+              <div class="tools">
+                <label
+                  >Equity %<input
+                    required
+                    type="number"
+                    step="any"
+                    min="-100"
+                    max="100"
+                    id="eq" /></label
+                ><label
+                  >Oil %<input
+                    required
+                    type="number"
+                    step="any"
+                    min="-100"
+                    max="100"
+                    id="oil"
+                /></label>
+              </div>
+              <h2>Equity hedge · β = 1</h2>
+              <div class="tools">
+                <label
+                  >Value · USD<input
+                    required
+                    type="number"
+                    id="overlay"
+                    value="0"
+                    step="any" /></label
+                ><label
+                  >Cost · USD<input
+                    required
+                    type="number"
+                    min="0"
+                    id="fee"
+                    value="0"
+                    step="any"
+                /></label>
+              </div>
+              <p>Enter zero for hedge value and cost to remove the overlay.</p>
+              <button class="accent">Run both directions →</button>
+            </form>
+            <div class="panel" id="out" aria-live="polite"></div>
+          </div>
+        </details>
       </section>
       <section id="methodology" hidden>
         <span class="eyebrow">04 / METHODOLOGY</span>
@@ -200,7 +205,24 @@
             </p>
           </div>
           <div class="panel">
-            <h2>Linear stress test</h2>
+            <h2>Portfolio and FX</h2>
+            <p>
+              The portfolio uses current weights held constant on simulated
+              daily USD paths. Cash earns zero. Historical FX is flat. The event
+              calculation translates each USD position to your base with (1 +
+              asset move) × (1 + USD move) − 1. FX includes the interaction
+              term. Reversal flips both moves.
+            </p>
+            <p>
+              The overlay models a USD derivative without principal exchange. It
+              uses the last simulated hedge ratio, translates its gain or loss
+              and subtracts a one-way opening cost. Weight changes during
+              historical replay have separate turnover costs. All portfolio
+              outcomes use percentage of net asset value (NAV).
+            </p>
+          </div>
+          <div class="panel">
+            <h2>Advanced factor stress test</h2>
             <p>
               Multiply each signed market value by the sum of its factor betas
               times the user’s decimal shocks. Subtract the hedge cost once.
@@ -254,5 +276,6 @@
       </section>
     </main>
     <script src="assets/desk.js"></script>
+    <script src="assets/book.js"></script>
   </body>
 </html>

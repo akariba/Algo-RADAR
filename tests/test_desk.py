@@ -48,6 +48,27 @@ class DeskRoutes(unittest.TestCase):
         self.assertIn("no-store", r.headers["Cache-Control"])
         self.assertIn("frame-ancestors 'none'", r.headers["Content-Security-Policy"])
 
+    def test_linked_book_requires_fx_and_excludes_sentiment(self):
+        path = BASE + "api/book"
+        inputs = {
+            "weights": {"SPY": 0.5},
+            "moves": {"SPY": -0.04},
+            "base": "PLN",
+            "usd_move": -0.02,
+        }
+        out = self.client.post(path, json=inputs).json
+        self.assertAlmostEqual(out["unhedged"], -0.0296)
+        self.assertEqual(out["risk"]["mode"], "simulated")
+        for extra in (
+            {"usd_move": None},
+            {"sentiment": -0.8},
+            {"hedge": "QQQ"},
+            {"base": "unknown"},
+        ):
+            self.assertEqual(
+                self.client.post(path, json={**inputs, **extra}).status_code, 400
+            )
+
     def test_catalogue(self):
         with self.client.get(BASE + "assets/providers.json") as r:
             values = r.json

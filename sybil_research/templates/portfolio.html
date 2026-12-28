@@ -1,0 +1,101 @@
+<section id="portfolio">
+  <div class="between book-title">
+    <div>
+      <span class="eyebrow">PORTFOLIO RESEARCH</span>
+      <h1>What could this event cost?</h1>
+    </div>
+    <button id="worked">Run a worked example →</button>
+  </div>
+  <div class="provenance">
+    <span id="origin">Holdings · Example</span><span>History · Simulated</span
+    ><span>FX · Assumed</span><span>Not saved</span>
+  </div>
+  <div class="book-layout">
+    <aside class="panel holdings">
+      <div class="between">
+        <h2>Your book</h2>
+        <button id="paste-toggle" aria-expanded="false">Paste holdings</button>
+      </div>
+      <div id="paste-area" hidden>
+        <label
+          >One ticker and weight per line<textarea
+            id="paste"
+            rows="3"
+            placeholder="SPY 50%&#10;QQQ 20%&#10;TLT 20%"
+          ></textarea></label
+        ><button id="apply">Replace holdings</button
+        ><small id="paste-msg" role="alert"></small>
+      </div>
+      <label
+        >Base currency<select id="base">
+          {% for unit in bases %}
+          <option>{{ unit }}</option>
+          {% endfor %}
+        </select></label
+      >
+      <div class="holding-row captions">
+        <span>US fund</span><span>% of NAV</span><span></span>
+      </div>
+      <div id="weights"></div>
+      <div class="between cash-row">
+        <span>Cash</span><strong id="cash"></strong>
+      </div>
+      <button id="add-holding">＋ Add holding</button>
+      <small
+        >Coverage · SPY, QQQ and TLT. Cash stays in your base currency.</small
+      >
+      <div class="hedge-controls">
+        <h3>Hedge assumptions</h3>
+        <label
+          >Proxy<select id="instrument">
+            <option>SPY</option>
+            <option>QQQ</option>
+            <option>TLT</option>
+          </select></label
+        >
+        <div class="assumptions">
+          <label
+            >Lookback<select id="window">
+              <option value="20">20 days</option>
+              <option value="60" selected>60 days</option>
+              <option value="120">120 days</option>
+            </select></label
+          >
+          <label
+            >One-way cost<select id="bps">
+              <option value="0">0 bp</option>
+              <option value="5" selected>5 bp</option>
+              <option value="15">15 bp</option>
+              <option value="30">30 bp</option>
+            </select></label
+          >
+        </div>
+      </div>
+    </aside>
+    <article class="panel impact">
+      <span class="eyebrow">LOSS IN THIS EVENT · % OF NAV</span>
+      <div id="result" aria-live="polite"></div>
+    </article>
+    <aside class="panel book-events">
+      <div class="between">
+        <h2>Linked events</h2>
+        <button id="show-map">Show map ↗</button>
+      </div>
+      <small id="timing">SIMULATED NEWS</small>
+      <div id="connections"></div>
+      <h3>Your assumed moves</h3>
+      <div id="moves"></div>
+      <small>Enter percentages. News tone never sets a move.</small>
+      <div id="book-error" role="alert"></div>
+      <button id="calculate" class="accent">Calculate impact →</button>
+    </aside>
+  </div>
+  <div id="backward" hidden>
+    <div class="between">
+      <h2>Same hedge, simulated history</h2>
+      <button id="save-book">Save calculation ↓</button>
+    </div>
+    <p id="summary"></p>
+    <div id="history"></div>
+  </div>
+</section>

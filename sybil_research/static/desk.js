@@ -42,11 +42,13 @@ async function read(path, body) {
 const msg = (e) => {
   $("status").textContent = e?.message || "";
 };
-const page = () => location.hash.slice(1) || "atlas";
+const page = () => location.hash.slice(1) || "portfolio";
 function show() {
-  const target = ["atlas", "scenario", "hedge", "methodology"].includes(page())
+  const target = ["portfolio", "atlas", "advanced", "methodology"].includes(
+    page(),
+  )
     ? page()
-    : "atlas";
+    : "portfolio";
   document
     .querySelectorAll("main>section")
     .forEach((el) => (el.hidden = el.id !== target));
@@ -58,10 +60,10 @@ function show() {
   $("mode").textContent =
     target === "atlas"
       ? "SIMULATED NEWS"
-      : target === "scenario"
+      : target === "portfolio"
         ? "WHAT-IF ONLY"
         : "OFFLINE RESEARCH";
-  if (target === "hedge") loadRisk();
+  if (target === "advanced") loadRisk();
 }
 document
   .querySelectorAll("[data-show]")
@@ -106,7 +108,7 @@ const safe = (s) =>
 function invalidate() {
   scenarioId++;
   $("out").innerHTML =
-    "<h2>Before and after hedging</h2><p>Enter both shocks or load the example. No price move is inferred from a headline.</p>";
+    "<h2>Before and after hedging</h2><p>Enter both shocks and signed exposures. No price move is inferred from a headline.</p>";
 }
 function draw() {
   if (!snapshot) return;
@@ -285,7 +287,7 @@ function draw() {
     " UTC · " +
     e.available_at.slice(0, 10) +
     '</small><button class="accent" id="stress">Stress a portfolio →</button>';
-  $("stress").onclick = () => (location.hash = "scenario");
+  $("stress").onclick = () => focusStory(e);
 }
 async function replay() {
   const n = ++requestId;
@@ -296,6 +298,7 @@ async function replay() {
   $("totals").textContent = "Loading…";
   $("counts").textContent = "";
   snapshot = null;
+  refreshConnections();
   try {
     const [data, polys] = await Promise.all([
       read(
@@ -309,6 +312,7 @@ async function replay() {
     if (n !== requestId) return;
     if (polys) world(polys);
     snapshot = data;
+    refreshConnections();
     draw();
   } catch (e) {
     if (n === requestId) {
@@ -321,9 +325,9 @@ async function replay() {
 $("filter").oninput = draw;
 $("when").onchange = replay;
 const sample = [
-  ["AIR", 100000, 1.2, -0.3],
-  ["OIL", 50000, 0.4, 0.9],
-  ["BANK", -40000, 1.1, 0],
+  ["Asset1", 0, 1, 0],
+  ["Asset2", 0, 0, 1],
+  ["Asset3", 0, 0, 0],
 ];
 $("book").innerHTML = sample
   .map(
@@ -355,12 +359,6 @@ let scenarioId = 0,
   supplied = null,
   csvId = 0;
 $("shockform").oninput = invalidate;
-$("example").onclick = () => {
-  $("shockform").reset();
-  $("eq").value = -10;
-  $("oil").value = 20;
-  invalidate();
-};
 $("shockform").onsubmit = async (ev) => {
   ev.preventDefault();
   const n = ++scenarioId;
@@ -477,12 +475,65 @@ function chart(series) {
     "</text></svg>"
   );
 }
+function renderHistory(d, target) {
+  const a = d.unhedged,
+    b = d.hedged;
+  const dims = [
+    ["Total return", "return_pct"],
+    ["Annual volatility", "vol_pct"],
+    ["Max drawdown", "drawdown_pct"],
+    ["Daily VaR 95", "var95_pct"],
+    ["Daily ES 95", "es95_pct"],
+  ];
+  const warn = b.es95_pct > a.es95_pct || b.drawdown_pct > a.drawdown_pct;
+  target.innerHTML =
+    '<div class="workspace"><div class="panel"><div class="between"><b>Indexed value · base 100</b><small>' +
+    (d.mode !== "supplied" ? "SIMULATED" : "SUPPLIED CSV") +
+    " / " +
+    d.observations +
+    " DAYS</small></div>" +
+    chart(d.series) +
+    '<div class="between"><span class="zero">● Unhedged</span><span class="pos">● With ' +
+    d.hedge +
+    ' hedge</span></div></div><div class="panel"><span class="eyebrow">VARIANCE REDUCTION</span><div class="big">' +
+    (d.variance_reduction_pct === null
+      ? "n/a"
+      : pct(d.variance_reduction_pct)) +
+    "</div><table><tr><th>Measure</th><th>Before</th><th>After</th></tr>" +
+    dims
+      .map(
+        ([k, v]) =>
+          "<tr><td>" +
+          k +
+          "</td><td>" +
+          pct(a[v]) +
+          "</td><td>" +
+          pct(b[v]) +
+          "</td></tr>",
+      )
+      .join("") +
+    '</table><p class="warn">' +
+    (warn
+      ? "Caution · Tail loss or drawdown worsened. Review both before drawing a conclusion."
+      : "") +
+    "</p><small>Last ratio " +
+    d.hedge_ratio.toFixed(3) +
+    " · summed costs " +
+    pct(d.cost_pct) +
+    '</small></div></div><ul class="risknotes">' +
+    d.notes.map((s) => "<li>" + safe(s) + "</li>").join("") +
+    "</ul>";
+}
 async function loadRisk() {
   const n = ++riskId;
   $("risk").textContent = "Calculating…";
   try {
-    if ($("csv").files.length && !supplied)
-      throw Error("Load a valid CSV or reset to the simulated series.");
+    if (!supplied) {
+      $("risk").textContent = $("csv").files.length
+        ? "Select a valid return file."
+        : "Choose a file to compare its two return histories.";
+      return;
+    }
     const d = await read("api/risk", {
       hedge: $("proxy").value,
       window: +$("look").value,
@@ -490,53 +541,7 @@ async function loadRisk() {
       ...supplied,
     });
     if (n !== riskId) return;
-    const a = d.unhedged,
-      b = d.hedged;
-    const dims = [
-      ["Total return", "return_pct"],
-      ["Annual volatility", "vol_pct"],
-      ["Max drawdown", "drawdown_pct"],
-      ["Daily VaR 95", "var95_pct"],
-      ["Daily ES 95", "es95_pct"],
-    ];
-    const warn = b.es95_pct > a.es95_pct || b.drawdown_pct > a.drawdown_pct;
-    $("risk").innerHTML =
-      '<div class="workspace"><div class="panel"><div class="between"><b>Indexed value · base 100</b><small>' +
-      (d.mode === "synthetic" ? "SIMULATED" : "SUPPLIED CSV") +
-      " / " +
-      d.observations +
-      " DAYS</small></div>" +
-      chart(d.series) +
-      '<div class="between"><span class="zero">● Unhedged</span><span class="pos">● With ' +
-      d.hedge +
-      ' hedge</span></div></div><div class="panel"><span class="eyebrow">VARIANCE REDUCTION</span><div class="big">' +
-      (d.variance_reduction_pct === null
-        ? "n/a"
-        : pct(d.variance_reduction_pct)) +
-      "</div><table><tr><th>Measure</th><th>Before</th><th>After</th></tr>" +
-      dims
-        .map(
-          ([k, v]) =>
-            "<tr><td>" +
-            k +
-            "</td><td>" +
-            pct(a[v]) +
-            "</td><td>" +
-            pct(b[v]) +
-            "</td></tr>",
-        )
-        .join("") +
-      '</table><p class="warn">' +
-      (warn
-        ? "Caution · Tail loss or drawdown worsened. Review both before drawing a conclusion."
-        : "") +
-      "</p><small>Last ratio " +
-      d.hedge_ratio.toFixed(3) +
-      " · summed costs " +
-      pct(d.cost_pct) +
-      '</small></div></div><ul class="risknotes">' +
-      d.notes.map((s) => "<li>" + safe(s) + "</li>").join("") +
-      "</ul>";
+    renderHistory(d, $("risk"));
   } catch (e) {
     if (n === riskId) $("risk").textContent = e.message;
   }
@@ -546,7 +551,8 @@ $("csv").onchange = async () => {
   const n = ++csvId;
   riskId++;
   supplied = null;
-  $("proxy").disabled = false;
+  $("risk").textContent = "";
+  $("proxy").disabled = true;
   try {
     const file = $("csv").files[0];
     if (!file) return loadRisk();
@@ -589,10 +595,8 @@ $("csv").onchange = async () => {
 $("clear").onclick = () => {
   csvId++;
   supplied = null;
-  $("proxy").disabled = false;
+  $("risk").textContent = "";
+  $("proxy").disabled = true;
   $("csv").value = "";
   loadRisk();
 };
-invalidate();
-show();
-replay();
