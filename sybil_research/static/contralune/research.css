@@ -1,0 +1,403 @@
+.page {
+  padding: clamp(24px, 4.7vh, 65px) var(--pad) 48px;
+  max-width: 1800px;
+  margin: auto;
+}
+.pagehead,
+.flow,
+.instrument,
+.key,
+.chartkey,
+.chartkey span,
+.avatarSmall {
+  display: flex;
+  align-items: center;
+}
+.pagehead {
+  justify-content: space-between;
+  margin-bottom: 32px;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.flow {
+  gap: 12px;
+}
+.duo,
+.marketlayout,
+.briefgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.96fr) minmax(320px, 1fr);
+  gap: clamp(30px, 4.3vw, 82px);
+}
+.rightcol {
+  border-left: 1px solid var(--line);
+  padding-left: clamp(22px, 2.7vw, 50px);
+}
+.rightcol > .eyebrow {
+  margin-bottom: 13px;
+}
+select {
+  appearance: none;
+  padding: 7px 32px 7px 11px;
+  background: #ffffff8c url('chevron.svg') no-repeat right 10px center;
+  border: 1px solid #afc0c6;
+  border-radius: 7px;
+  font-size: 0.95rem;
+  font-weight: 580;
+  cursor: pointer;
+}
+.selection {
+  flex-wrap: wrap;
+}
+.selection select {
+  font-size: 1.13rem;
+}
+.chartkey {
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: 23px 0 15px;
+}
+.chartkey span,
+.key {
+  gap: 8px;
+  font-size: 0.91rem;
+}
+.chartkey i,
+.key i {
+  width: 12px;
+  height: 12px;
+  background: #1c536b;
+  border-radius: 3px;
+}
+.chartkey span + span i,
+.key i:nth-of-type(2) {
+  background: #d3920c;
+}
+.plot {
+  width: 100%;
+  height: clamp(235px, 34vh, 410px);
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.plot.big {
+  height: clamp(280px, 41vh, 590px);
+  cursor: ew-resize;
+}
+.axis {
+  font-size: 12px;
+  fill: #526571;
+}
+.hover {
+  position: absolute;
+  background: var(--ink);
+  color: white;
+  pointer-events: none;
+  top: 10%;
+  font-size: 0.875rem;
+  padding: 10px 14px;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+.under {
+  color: var(--muted);
+  font-size: 0.84rem;
+  margin-top: 8px;
+}
+.lag {
+  margin-top: 22px;
+  border-top: 1px solid #bfcdcf;
+  padding-top: 16px;
+}
+.lag input {
+  margin: 10px 0;
+}
+#lagtext {
+  font-size: 0.9rem;
+}
+.phrase {
+  font-size: 1.3rem;
+  line-height: 2;
+  margin: 16px 0 26px;
+  letter-spacing: -0.03em;
+}
+.phrase select {
+  border: 0;
+  border-bottom: 1px solid var(--ocean);
+  border-radius: 0;
+  color: var(--ocean);
+  background-color: transparent;
+  font-size: 1.05rem;
+}
+.instrument {
+  display: grid;
+  grid-template-columns: 1fr 22% 66px;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 5px;
+}
+.instrument svg {
+  max-width: 100%;
+}
+.instrument small,
+.paper small,
+.versions small,
+.review small {
+  display: block;
+}
+.instrument > span:last-child {
+  text-align: right;
+  font-size: 1rem;
+}
+.sel,
+.instrument:hover {
+  background: #ffffff80;
+}
+#ring,
+#surface {
+  height: clamp(360px, 55vh, 675px);
+  margin-top: 14px;
+}
+#ring {
+  margin: 6px 0;
+}
+.key {
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+}
+.key i {
+  background: var(--green);
+}
+.key i + i {
+  margin-left: 14px;
+}
+.release,
+.revision,
+.note {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  margin-top: 13px;
+}
+.release p,
+.revision p,
+.note p {
+  margin: 5px 0;
+  font-size: 0.925rem;
+}
+.release time {
+  font-weight: 550;
+  color: var(--ocean);
+  font-size: 0.9rem;
+}
+.release h3 {
+  margin: 5px 0;
+}
+.release .textlink {
+  margin: 8px 0;
+}
+#cList {
+  margin-top: 16px;
+}
+.lab .between {
+  margin: 21px 0 10px;
+}
+#amount {
+  width: 135px;
+  text-align: right;
+}
+#outcome {
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+  margin: 18px 0;
+}
+#outcome h2 {
+  font-size: clamp(2rem, 4vw, 4rem);
+  margin: 6px 0;
+  color: var(--ocean);
+}
+.pile {
+  position: relative;
+  isolation: isolate;
+  margin: 18px 12px 0;
+}
+.pile:before,
+.pile:after {
+  content: '';
+  position: absolute;
+  inset: 0 10px 22px;
+  z-index: -1;
+  background: #c1d1d6;
+  transform: rotate(-4deg);
+  border: 1px solid #9db1ba;
+  border-radius: 14px;
+}
+.pile:after {
+  transform: rotate(3deg);
+  background: #d4e0e0;
+}
+.paper,
+.brief {
+  padding: clamp(20px, 2.5vw, 40px);
+  background: #fbfcfb;
+  border: 1px solid #c8d4d7;
+  border-radius: 12px;
+  box-shadow: 0 18px 48px #16334312;
+}
+.paper h2,
+.brief h2,
+.social h3,
+.brief h3 {
+  margin-top: 24px;
+}
+.avatarSmall {
+  justify-content: center;
+  background: #b9d1c9;
+  color: #214d4b;
+}
+.socialplot,
+.compact {
+  height: clamp(210px, 29vh, 374px);
+}
+.foot {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.versions .result {
+  padding: 14px 8px;
+}
+.versions .result svg:last-child {
+  margin-left: auto;
+}
+.reply b {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.reply,
+.note,
+.paper p {
+  overflow-wrap: anywhere;
+}
+.revision {
+  border-top: 0;
+  border-left: 3px solid var(--gold);
+  padding: 4px 0 4px 15px;
+  margin-top: 23px;
+}
+.review {
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.review label {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  margin: 17px 0;
+}
+.review small {
+  margin-top: 13px;
+}
+.brief {
+  border-radius: 3px;
+}
+.brief h2 {
+  font-size: clamp(1.7rem, 2.6vw, 2.8rem);
+}
+@media (max-width: 1050px) {
+  .duo,
+  .marketlayout,
+  .briefgrid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(285px, 1fr);
+    gap: 24px;
+  }
+  .paper .between,
+  .brief .between {
+    flex-wrap: wrap;
+  }
+  .rightcol {
+    padding-left: 18px;
+  }
+}
+@media (max-width: 820px) {
+  .duo,
+  .marketlayout,
+  .briefgrid {
+    display: block;
+  }
+  .pagehead {
+    margin-bottom: 24px;
+  }
+  .pagehead h1 {
+    font-size: 2rem;
+  }
+  .pagehead .primary,
+  .pagehead .outline {
+    padding: 0 11px;
+    font-size: 0.86rem;
+  }
+  .rightcol {
+    padding: 24px 0 0;
+    margin-top: 26px;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .selection .flow {
+    max-width: 100%;
+    gap: 7px;
+  }
+  .selection select {
+    font-size: 0.93rem;
+    max-width: 45%;
+    padding-left: 7px;
+  }
+  #surface,
+  #ring {
+    height: clamp(260px, 83vw, 420px);
+  }
+  .plot.big {
+    height: 270px;
+  }
+  .chartkey {
+    gap: 12px;
+  }
+  .chartkey span {
+    font-size: 0.84rem;
+  }
+  .page .flow {
+    gap: 7px;
+  }
+  .pile {
+    margin: 18px 0;
+  }
+  .paper,
+  .brief {
+    padding: 15px;
+  }
+  .paper .ib {
+    width: 31px;
+    height: 31px;
+  }
+  .paper h2 {
+    margin-top: 17px;
+  }
+  .paper .chartkey {
+    margin-top: 12px;
+  }
+  .lab .between {
+    margin: 10px 0 4px;
+  }
+  #lagtext {
+    max-width: 48%;
+    text-align: center;
+  }
+  .under {
+    font-size: 0.8rem;
+  }
+}

@@ -41,6 +41,13 @@ def create_blueprint():
     def desk():
         return render_template("sybil_desk.html", bases=BASES)
 
+    @bp.get("/world")
+    def contralune():
+        """Serve the browser-only study under the existing desk access policy."""
+        from flask import redirect, url_for
+
+        return redirect(url_for(".static", filename="contralune/index.html"))
+
     @bp.get("/api/events")
     def events():
         try:

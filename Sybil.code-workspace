@@ -21,6 +21,19 @@
         "program": "${workspaceFolder}/run_desk.py",
         "console": "integratedTerminal",
         "justMyCode": true
+      },
+      {
+        "name": "Contralune · open World locally",
+        "type": "debugpy",
+        "request": "launch",
+        "program": "${workspaceFolder}/run_desk.py",
+        "console": "internalConsole",
+        "justMyCode": true,
+        "serverReadyAction": {
+          "pattern": "Running on http://127\\.0\\.0\\.1:([0-9]+)",
+          "uriFormat": "http://127.0.0.1:%s/research/desk/world",
+          "action": "openExternally"
+        }
       }
     ]
   },
